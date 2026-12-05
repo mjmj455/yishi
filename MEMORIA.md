@@ -22,3 +22,4 @@
 - 2026-12-05: AI「鉴权失败」根因是旧模型已下架：`Qwen/Qwen2.5-7B-Instruct`、`Qwen/Qwen2.5-VL-7B-Instruct` 已不在 API-Inference 的 `/v1/models` 列表里；魔搭对已下架模型返回 401「Authentication failed」，看起来像令牌错。改用 `Qwen/Qwen3.5-35B-A3B`（当前列表内，且官方文档示例支持识图）；`Qwen/Qwen-Image` 属 AIGC 专区，可能不在 `/v1/models` 里但仍可用于生图。
 - 2026-12-05: 魔搭 `/v1/models` 无需鉴权即可读取，可用来判断模型是否仍上线；API-Inference 目前有 `.cn` 与 `.ai` 两个站点/令牌，令牌不通用，代码已对两个 base 做回退。`/api/diag?probe=1` 可做 1-token 真实探活（缓存 10 分钟，不返回密钥）。
 - 2026-12-05: Workers 密钥读取已做 `trim()` 和去引号，避免粘贴令牌时带空格/引号导致 401。
+- 2026-12-05: 线上探活（GitHub Actions）确认：密钥正常（`ms-`、39 字符）、`Qwen/Qwen3.5-35B-A3B` 在 `/v1/models` 列表；`.cn` 返回 403「Please bind your Alibaba Cloud account before use.」→ 真正的剩余阻塞是 ModelScope 账号未绑定阿里云（并需实名认证），不是令牌或模型。`.ai` 返回 401 属正常（令牌是 .cn 的）。代码已把该 403 显示为「绑定阿里云」提示。

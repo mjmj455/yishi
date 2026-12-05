@@ -15,3 +15,9 @@ jobs:
         run: |
           curl -sS --max-time 45 "https://yishi.255674749.workers.dev/api/diag?probe=1"
           echo
+      - name: Chat message
+        run: |
+          curl -sS --max-time 45 -X POST https://yishi.255674749.workers.dev/api/chat \
+            -H 'Content-Type: application/json' \
+            -d '{"messages":[{"role":"user","content":"你好"}]}'
+          echo
