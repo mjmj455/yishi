@@ -128,15 +128,25 @@ function normalizeMessages(input) {
   return out.slice(-MAX_MESSAGES);
 }
 
+function accountHint(text) {
+  const t = String(text || '');
+  if (/real.?name|实名/i.test(t)) {
+    return '魔搭账号已绑定阿里云，但阿里云账号还没完成实名认证。请打开 https://www.modelscope.cn/my/accountsettings 完成实名认证后再试；令牌本身通常没问题。';
+  }
+  if (/bind.*alibaba|bind your alibaba|绑定阿里云|阿里云账号/i.test(t)) {
+    return '魔搭账号还没绑定阿里云账号。请登录 ModelScope，在账号设置里绑定阿里云账号并完成实名认证后再试；令牌本身通常没问题。';
+  }
+  return '';
+}
+
 function chatError(status, raw, model, ids) {
   const text = String(raw || '');
   if (status === 429 || /quota|额度|rate limit|too many/i.test(text)) {
     return 'AI 免费额度暂时用完了，请过一会儿再试。';
   }
   if (status === 401 || status === 403) {
-    if (/bind.*alibaba|bind your alibaba|绑定阿里云|阿里云账号|实名/i.test(text)) {
-      return '魔搭账号还没绑定阿里云账号或未完成实名认证。请登录 ModelScope，在账号设置里绑定阿里云账号并完成实名认证后再试；令牌本身通常没问题。';
-    }
+    const hint = accountHint(text);
+    if (hint) return hint;
     if (ids && ids.length && model && !ids.includes(model)) {
       return 'AI 模型已下架或暂不可用，请稍后重试。';
     }
@@ -154,9 +164,8 @@ function imageError(status, raw) {
     return '科普图解生成额度暂时用完了，请明天再试，或先使用文字问答。';
   }
   if (status === 401 || status === 403) {
-    if (/bind.*alibaba|bind your alibaba|绑定阿里云|阿里云账号|实名/i.test(text)) {
-      return '魔搭账号还没绑定阿里云账号或未完成实名认证。请登录 ModelScope，在账号设置里绑定阿里云账号并完成实名认证后再试；令牌本身通常没问题。';
-    }
+    const hint = accountHint(text);
+    if (hint) return hint;
     return 'AI 服务鉴权失败：请确认 MODELSCOPE_API_KEY 是 ModelScope 访问令牌、账号已绑定阿里云并实名认证；也可能是生图模型暂不可用。';
   }
   return '图解生成暂时不可用，请稍后再试。';
@@ -344,7 +353,7 @@ async function handleChat(request, env) {
       lastRaw = rawText;
 
       if (!upstream.ok) {
-        if (upstream.status === 403 && /bind.*alibaba|bind your alibaba/i.test(rawText)) {
+        if (upstream.status === 403) {
           return json({ error: chatError(upstream.status, rawText, model, ids), status: upstream.status }, 502);
         }
         if (upstream.status !== 401 && upstream.status !== 403 && upstream.status !== 404) {
@@ -449,7 +458,7 @@ async function handleImage(request, env) {
       lastRaw = rawText;
 
       if (!upstream.ok) {
-        if (upstream.status === 403 && /bind.*alibaba|bind your alibaba/i.test(rawText)) {
+        if (upstream.status === 403) {
           return json({ error: imageError(upstream.status, rawText), status: upstream.status }, 502);
         }
         if (upstream.status !== 401 && upstream.status !== 403 && upstream.status !== 404) {
