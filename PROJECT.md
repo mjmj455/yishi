@@ -47,7 +47,8 @@
   - 魔搭会下架旧模型，且调用已下架模型会返回 401（看起来像鉴权失败）。代码会先查公开的 `/v1/models` 选当前可用模型，并对 `.cn`/`.ai` 两个站点与备用模型做回退
   - `src/index.js` 的 `/api/health`：部署自检，返回 `{ ok, keyConfigured, keyLooksLikeAccessToken, keyLength, textModel, visionModel, imageModel }`，不泄露密钥
   - `src/index.js` 的 `/api/diag?probe=1`：临时诊断，用 1 个 token 实际探活魔搭（结果缓存 10 分钟，不返回密钥）
-  - 魔搭 API-Inference 还要求 ModelScope 账号先绑定阿里云账号并完成实名认证；未绑定时 `.cn` 返回 403「Please bind your Alibaba Cloud account...」，已绑定但未实名时返回 403「...real-name verified...」，前台会按情况明确提示
+  - 魔搭 API-Inference 还要求 ModelScope 账号完成验证：绑定阿里云、实名认证、邮箱/账户验证（`https://modelscope.cn/my/settings/account`）。对应 403 文案（bind / real-name / email verification）前台会按情况明确提示；401 才是令牌或模型问题
+  - 2026-12-05 线上验证通过：`/api/diag?probe=1` 的 `.cn` 返回 200，`/api/chat` 返回 `Qwen/Qwen3.5-35B-A3B` 正常回复。根因是账号验证，不是令牌或模型
   - `js/ai.js` + `index.html`「AI助手」页：文字问答、拍照识图、科普图解生成、示例问题、清空对话
   - 对话记录仅存 `localStorage`（`yishi_ai_history`），图片不落地存储（刷新后显示占位提示）
   - 密钥只放 Worker 的 Secret `MODELSCOPE_API_KEY`，前端不接触密钥
