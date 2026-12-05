@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 400" role="img" aria-label="益事公益常识学习与AI助手横幅">
+  <defs>
+    <linearGradient id="heroGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="65%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#f59e0b"/>
+    </linearGradient>
+  </defs>
+  <rect width="1200" height="400" rx="28" fill="url(#heroGrad)"/>
+  <circle cx="1040" cy="105" r="145" fill="#ffffff" opacity="0.12"/>
+  <circle cx="170" cy="340" r="160" fill="#ffffff" opacity="0.08"/>
+  <path d="M0 320 Q 320 250 640 315 T 1200 285 L 1200 400 L 0 400 Z" fill="#ffffff" opacity="0.12"/>
+  <g transform="translate(76, 134)">
+    <rect x="0" y="0" width="112" height="112" rx="28" fill="#ffffff" opacity="0.18"/>
+    <path d="M56 86C56 86 24 66 24 44.5C24 34.4 31.9 26 41.8 26C48 26 53.3 29.2 56 34C58.7 29.2 64 26 70.2 26C80.1 26 88 34.4 88 44.5C88 66 56 86 56 86Z" fill="#ffffff"/>
+    <circle cx="56" cy="48" r="7.5" fill="#f59e0b"/>
+  </g>
+  <text x="220" y="184" font-family="system-ui, -apple-system, sans-serif" font-size="56" font-weight="800" fill="#ffffff">益事 · 公益常识与 AI 助手</text>
+  <text x="220" y="242" font-family="system-ui, -apple-system, sans-serif" font-size="30" fill="#f0fdfa" opacity="0.95">守护银发防诈 · 童心安全 · 成人应急 · 绿色软件导航</text>
+</svg>

@@ -1,0 +1,9 @@
+.agent/
+.hefesto/
+.venv/
+.DS_Store
+node_modules/
+*.log
+.wrangler/
+.dev.vars
+dist/

@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>益事 · 公益常识学习与 AI 助手</title>
+  <meta name="description" content="面向老人、儿童与成年人的公益常识学习、AI 科普答疑、趣味闯关与绿色软件安全导航。">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="imagenes/logo.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+  <header class="cabecera">
+    <div class="cabecera-interior">
+      <a href="#study" class="marca" id="brand-home">
+        <img src="imagenes/logo.svg" alt="益事图标" width="32" height="32" class="marca-logo">
+        <span class="marca-texto">
+          <strong>益事</strong>
+          <small>公益常识 · AI 助手</small>
+        </span>
+      </a>
+      <button type="button" class="estado-usuario" id="header-user-pill" aria-label="前往我的账号">
+        <span class="estado-punto" id="header-dot"></span>
+        <span id="header-user-text">未登录</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="contenedor">
+    <div id="global-banner" class="banner" role="status" hidden></div>
+
+    <!-- 1. 学习（M2 公益常识学习模块） -->
+    <section data-vista-panel="study" class="panel">
+      <figure class="portada-card">
+        <img src="imagenes/portada.svg" alt="益事公益常识学习与 AI 助手横幅" width="1200" height="400">
+      </figure>
+
+      <div class="seccion-titulo seccion-centro">
+        <div>
+          <h1>公益常识课堂</h1>
+          <p class="nota">防诈、急救、安全一看就懂，欢迎投稿分享公益知识。</p>
+        </div>
+        <button type="button" class="boton" id="open-upload-btn">+ 投稿视频</button>
+      </div>
+
+      <div class="study-toolbar">
+        <div class="chips-scroll" role="tablist" aria-label="课程分类">
+          <button type="button" class="chip" data-study-cat="all" aria-selected="true">全部</button>
+          <button type="button" class="chip" data-study-cat="elder" aria-selected="false">🌿 银发课堂</button>
+          <button type="button" class="chip" data-study-cat="kid" aria-selected="false">🧸 童心守护</button>
+          <button type="button" class="chip" data-study-cat="adult" aria-selected="false">🛡️ 成人通识</button>
+          <button type="button" class="chip" data-study-cat="favorites" aria-selected="false" id="chip-favorites" hidden>⭐ 我的收藏</button>
+          <button type="button" class="chip" data-study-cat="mine" aria-selected="false" id="chip-mine" hidden>📤 我的投稿</button>
+        </div>
+
+        <div class="fila">
+          <input type="search" id="study-search" class="input-busqueda" placeholder="搜索课程标题或简介…" aria-label="搜索课程">
+          <button type="button" class="boton-次" id="study-refresh-btn">刷新</button>
+        </div>
+      </div>
+
+      <div id="study-feedback" class="feedback" role="status" hidden></div>
+
+      <div id="video-list" class="rejilla-dos" aria-live="polite">
+        <article class="tarjeta"><p class="nota">正在加载课程列表…</p></article>
+      </div>
+    </section>
+
+    <!-- 2. AI 助手（M3） -->
+    <section data-vista-panel="ai" class="panel" hidden>
+      <div class="seccion-titulo">
+        <div>
+          <h1>AI 公益助手</h1>
+          <p class="nota">用大白话解答防诈、急救、食品安全等常识；聊天记录只保存在本机浏览器。</p>
+        </div>
+        <button type="button" class="boton-次" id="ai-clear-btn">清空对话</button>
+      </div>
+
+      <div id="ai-status" class="banner" role="status" hidden></div>
+
+      <div class="ai-chat">
+        <div class="ai-messages" id="ai-messages" aria-live="polite"></div>
+
+        <div class="ai-sugerencias" id="ai-suggestions" aria-label="示例问题">
+          <button type="button" class="chip" data-ai-suggest="接到自称公检法的电话，让我把钱转到安全账户，该怎么办？">冒充公检法来电怎么办？</button>
+          <button type="button" class="chip" data-ai-suggest="家里老人被推销高价保健品，我该怎么劝阻？">劝阻高价保健品</button>
+          <button type="button" class="chip" data-ai-suggest="孩子被异物卡喉了，海姆立克急救怎么操作？">异物卡喉急救</button>
+          <button type="button" class="chip" data-ai-suggest="如何辨别超市里食品是否过期和变质？">辨别食品变质</button>
+        </div>
+
+        <div class="ai-composer">
+          <div id="ai-attach-preview" class="ai-attach-preview" hidden>
+            <img id="ai-attach-img" alt="待发送的图片预览">
+            <button type="button" class="ai-attach-remove" id="ai-attach-remove" aria-label="移除图片">✕</button>
+          </div>
+          <textarea id="ai-input" class="ai-textarea" rows="2" maxlength="1000" placeholder="输入你的问题，或先点下方「图片」发送照片…"></textarea>
+          <div class="ai-botones">
+            <label class="boton-次 ai-attach-btn" for="ai-image-input">📷 图片</label>
+            <input type="file" id="ai-image-input" accept="image/*" hidden>
+            <button type="button" class="boton-次" id="ai-image-gen-btn">🎨 画图解</button>
+            <button type="button" class="boton" id="ai-send-btn">发送</button>
+          </div>
+          <p class="nota" id="ai-hint">文字问答与拍照识图免费；科普插图生成可能受每日免费额度限制。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. 闯关 -->
+    <section data-vista-panel="games" class="panel" hidden>
+      <div class="seccion-titulo">
+        <div>
+          <h1>常识闯关</h1>
+          <p class="nota">边玩边记公益常识，成绩将记录到云端排行榜。</p>
+        </div>
+        <span class="etiqueta-fase">M4 即将上线</span>
+      </div>
+
+      <div class="rejilla-dos">
+        <article class="tarjeta">
+          <div class="tarjeta-icono" aria-hidden="true">🎯</div>
+          <h2>防诈火眼金睛</h2>
+          <p class="nota">识别仿冒客服、虚假中奖与养老理财骗局，守住钱包。</p>
+        </article>
+        <article class="tarjeta">
+          <div class="tarjeta-icono" aria-hidden="true">🚑</div>
+          <h2>急救黄金四分钟</h2>
+          <p class="nota">情景选择演练烫伤、异物卡喉与中暑的正确处置顺序。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 4. 工具 -->
+    <section data-vista-panel="tools" class="panel" hidden>
+      <div class="seccion-titulo">
+        <div>
+          <h1>绿色软件与安全导航</h1>
+          <p class="nota">收录官方正版工具链接，支持文件本地校验与安全投递。</p>
+        </div>
+        <span class="etiqueta-fase">M4 即将上线</span>
+      </div>
+
+      <div class="rejilla-dos">
+        <article class="tarjeta">
+          <div class="tarjeta-icono" aria-hidden="true">🔗</div>
+          <h2>官方软件导航库</h2>
+          <p class="nota">只收录经核验的官方网站地址，避免老人与新手误点捆绑下载站。</p>
+        </article>
+        <article class="tarjeta">
+          <div class="tarjeta-icono" aria-hidden="true">🔍</div>
+          <h2>软件安全投递</h2>
+          <p class="nota">手机浏览器本地计算 SHA-256 指纹，不占用云端推理代理算力。</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- 5. 我的 -->
+    <section data-vista-panel="profile" class="panel" hidden>
+      <div class="seccion-titulo">
+        <div>
+          <h1>个人中心</h1>
+          <p class="nota">使用邮箱注册或登录，数据安全存储在 Supabase。</p>
+        </div>
+      </div>
+
+      <!-- 未登录面板 -->
+      <div id="auth-view" class="tarjeta auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="登录或注册">
+          <button type="button" class="auth-tab" data-auth-mode="login" aria-selected="true">账号登录</button>
+          <button type="button" class="auth-tab" data-auth-mode="register" aria-selected="false">新用户注册</button>
+        </div>
+
+        <form id="auth-form" class="formulario">
+          <label class="campo" id="nickname-field" hidden>
+            <span>昵称（选填）</span>
+            <input type="text" id="auth-nickname" maxlength="24" placeholder="例如：热心邻里">
+          </label>
+
+          <label class="campo">
+            <span>邮箱地址</span>
+            <input type="email" id="auth-email" autocomplete="email" placeholder="请输入常用邮箱" required>
+          </label>
+
+          <label class="campo">
+            <span>密码（至少 6 位）</span>
+            <input type="password" id="auth-password" autocomplete="current-password" minlength="6" placeholder="请输入至少 6 位密码" required>
+          </label>
+
+          <div id="auth-feedback" class="feedback" role="alert" hidden></div>
+
+          <button type="submit" class="boton boton-ancho" id="auth-submit-btn">登录</button>
+        </form>
+      </div>
+
+      <!-- 已登录面板 -->
+      <div id="profile-view" class="profile-stack" hidden>
+        <article class="tarjeta profile-hero">
+          <div class="avatar" id="profile-avatar" aria-hidden="true">益</div>
+          <div class="profile-meta">
+            <div class="profile-name-row">
+              <h2 id="profile-nickname">新朋友</h2>
+              <span class="role-badge" id="profile-role-badge">普通用户</span>
+            </div>
+            <p class="nota" id="profile-email">—</p>
+          </div>
+        </article>
+
+        <article class="tarjeta">
+          <h3>资料设置</h3>
+          <form id="nickname-form" class="formulario">
+            <label class="campo">
+              <span>修改昵称</span>
+              <div class="fila">
+                <input type="text" id="edit-nickname" maxlength="24" placeholder="输入新昵称" required>
+                <button type="submit" class="boton" id="save-nickname-btn">保存</button>
+              </div>
+            </label>
+            <div id="profile-feedback" class="feedback" role="status" hidden></div>
+          </form>
+        </article>
+
+        <article class="tarjeta" id="admin-sql-card">
+          <div class="admin-card-head">
+            <h3>管理员权限状态</h3>
+            <button type="button" class="boton-次" id="refresh-profile-btn">刷新状态</button>
+          </div>
+          <p class="nota" id="admin-status-desc">如果这是你的开发者账号，注册完后在 Supabase SQL Editor 执行下面这句 SQL，再点右上角「刷新状态」即可变成管理员：</p>
+          <pre class="sql-box" id="admin-sql-text"></pre>
+          <div class="fila-acciones" id="admin-sql-actions">
+            <button type="button" class="boton-次" id="copy-sql-btn">复制管理员 SQL</button>
+          </div>
+        </article>
+
+        <article class="tarjeta">
+          <button type="button" class="boton-危险 boton-ancho" id="logout-btn">退出登录</button>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <nav class="barra-inferior" role="tablist" aria-label="主导航">
+    <button type="button" role="tab" data-vista="study" aria-selected="true">
+      <span class="nav-ico" aria-hidden="true">📖</span>
+      <span>学习</span>
+    </button>
+    <button type="button" role="tab" data-vista="ai" aria-selected="false">
+      <span class="nav-ico" aria-hidden="true">🤖</span>
+      <span>AI助手</span>
+    </button>
+    <button type="button" role="tab" data-vista="games" aria-selected="false">
+      <span class="nav-ico" aria-hidden="true">🎮</span>
+      <span>闯关</span>
+    </button>
+    <button type="button" role="tab" data-vista="tools" aria-selected="false">
+      <span class="nav-ico" aria-hidden="true">🧰</span>
+      <span>工具</span>
+    </button>
+    <button type="button" role="tab" data-vista="profile" aria-selected="false">
+      <span class="nav-ico" aria-hidden="true">👤</span>
+      <span>我的</span>
+    </button>
+  </nav>
+
+  <!-- 视频播放与互动弹窗 -->
+  <div id="video-player-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="player-title" hidden>
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h2 id="player-title">视频播放</h2>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="video-player-modal" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="video-marco">
+        <video id="player-video" controls playsinline preload="metadata"></video>
+      </div>
+      <div class="player-meta-row">
+        <span class="chip-meta" id="player-cat">分类</span>
+        <span class="chip-meta" id="player-status" hidden>待审核</span>
+        <span class="nota" id="player-stats">0 播放 · 0 赞</span>
+      </div>
+      <p class="nota" id="player-author"></p>
+      <p class="player-intro" id="player-intro"></p>
+
+      <div class="player-acciones">
+        <button type="button" class="boton-次" id="player-like-btn">👍 点赞</button>
+        <button type="button" class="boton-次" id="player-fav-btn">☆ 收藏</button>
+        <button type="button" class="boton-次" id="player-report-toggle">🚩 举报</button>
+      </div>
+
+      <form id="report-form" class="report-box" hidden>
+        <label class="campo">
+          <span>举报原因</span>
+          <input type="text" id="report-reason" maxlength="120" placeholder="例如：内容不准确、广告或违规画面" required>
+        </label>
+        <div class="fila-acciones">
+          <button type="submit" class="boton-危险" id="report-submit-btn">提交举报</button>
+          <button type="button" class="boton-次" id="report-cancel-btn">取消</button>
+        </div>
+      </form>
+
+      <div id="admin-video-bar" class="admin-video-bar" hidden>
+        <span class="nota"><strong>管理员快捷审核：</strong></span>
+        <div class="fila-acciones">
+          <button type="button" class="boton-次" id="admin-approve-btn">✅ 审核通过</button>
+          <button type="button" class="boton-危险" id="admin-reject-btn">⛔ 驳回</button>
+        </div>
+      </div>
+
+      <div id="player-feedback" class="feedback" role="status" hidden></div>
+    </div>
+  </div>
+
+  <!-- 视频投稿弹窗 -->
+  <div id="video-upload-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title" hidden>
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h2 id="upload-modal-title">投稿公益常识视频</h2>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="video-upload-modal" aria-label="关闭弹窗">✕</button>
+      </div>
+      <form id="upload-form" class="formulario">
+        <label class="campo">
+          <span>视频标题</span>
+          <input type="text" id="upload-title" maxlength="60" placeholder="例如：警惕冒充公检法诈骗" required>
+        </label>
+        <label class="campo">
+          <span>适用人群分类</span>
+          <select id="upload-category" required>
+            <option value="elder">🌿 银发课堂</option>
+            <option value="kid">🧸 童心守护</option>
+            <option value="adult">🛡️ 成人通识</option>
+          </select>
+        </label>
+        <label class="campo">
+          <span>内容简介（选填）</span>
+          <textarea id="upload-intro" rows="3" maxlength="300" placeholder="简单说明本视频讲了什么实用常识…"></textarea>
+        </label>
+        <div class="auth-tabs" role="tablist" aria-label="投稿方式">
+          <button type="button" class="auth-tab" data-upload-mode="file" aria-selected="true">本地上传视频</button>
+          <button type="button" class="auth-tab" data-upload-mode="url" aria-selected="false">填写视频链接</button>
+        </div>
+
+        <div class="campo" id="upload-file-group">
+          <label class="campo" for="upload-file">
+            <span>选择视频文件（建议 MP4，不超过 50MB）</span>
+            <input type="file" id="upload-file" accept="video/*,.mp4,.webm,.mov,.m4v">
+          </label>
+          <p class="nota" id="upload-file-name">未选择文件（若在应用内置预览里点按没反应，是 WebView 不支持系统文件选择器；请切换到上方「填写视频链接」，或用手机浏览器打开本网页再上传）</p>
+        </div>
+
+        <label class="campo" id="upload-url-group" hidden>
+          <span>视频直链（https:// 开头的 MP4/WebM 地址）</span>
+          <input type="url" id="upload-url" placeholder="https://example.com/video.mp4">
+        </label>
+
+        <div id="upload-feedback" class="feedback" role="status" hidden></div>
+        <button type="submit" class="boton boton-ancho" id="upload-submit-btn">提交并等待审核</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/study.js"></script>
+  <script src="js/ai.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

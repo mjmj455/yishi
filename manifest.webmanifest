@@ -1,0 +1,16 @@
+{
+  "name": "益事 · 公益常识与 AI 助手",
+  "short_name": "益事",
+  "description": "公益常识学习、AI 科普答疑、益智闯关与绿色软件安全导航",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#f4f7f6",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "imagenes/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

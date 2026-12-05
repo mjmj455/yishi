@@ -1,0 +1,22 @@
+# 这些文件不随静态资源上传，只用于构建/服务端/本地
+.agent/
+.hefesto/
+.git/
+.github/
+.wrangler/
+node_modules/
+src/
+functions/
+dist/
+package.json
+package-lock.json
+wrangler.jsonc
+wrangler.toml
+.assetsignore
+.gitignore
+.dev.vars
+MEMORIA.md
+PROJECT.md
+README.md
+*.md
+*.log
