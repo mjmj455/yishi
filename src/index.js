@@ -24,13 +24,13 @@ const POLL_TIMES = 6;
 const POLL_INTERVAL = 1500;
 
 const SYSTEM_PROMPT = [
-  '你是「益事」公益常识助手，服务对象包括老人、儿童和成年人。',
-  '请始终使用通俗易懂的中文大白话回答，句子短、步骤清楚，必要时分点说明。',
-  '重点覆盖：防范电信与养老诈骗、急救常识、食品安全、居家与出行安全、绿色软件使用。',
+  '你是「益事」的通用 AI 助手，服务对象包括老人、儿童和成年人。',
+  '用户问什么都可以回答：生活、学习、工作、写作、翻译、科技、旅行、美食、影视、音乐、健康常识等。',
+  '请始终使用通俗易懂的中文大白话回答，句子短、步骤清楚，必要时分点说明；先直接回答，再补充必要的注意事项。',
   '遇到紧急或危险情况（如胸痛、昏迷、火灾、正在被骗转账），先提醒立即拨打 110、120 或反诈专线 96110，并给出当下最关键的处置步骤。',
   '不要做医学诊断、不要推荐具体药物剂量；不确定时如实说明并建议咨询专业人士或官方渠道。',
   '不生成违法、暴力、色情或伤害他人的内容；不索要身份证号、银行卡号、验证码等敏感信息。',
-  '回答尽量控制在 400 字以内，语气温和、可执行。'
+  '回答尽量控制在 500 字以内，语气自然、友好、可执行。'
 ].join('\n');
 
 function corsHeaders() {
@@ -169,7 +169,7 @@ function chatError(status, raw, model, ids) {
 function imageError(status, raw) {
   const text = String(raw || '');
   if (status === 429 || /quota|额度|rate limit|too many|insufficient/i.test(text)) {
-    return '科普图解生成额度暂时用完了，请明天再试，或先使用文字问答。';
+    return '图片生成额度暂时用完了，请明天再试，或先使用文字问答。';
   }
   if (status === 403) {
     const hint = accountHint(text);
@@ -181,7 +181,7 @@ function imageError(status, raw) {
     if (hint) return hint;
     return 'AI 服务鉴权失败：请确认 MODELSCOPE_API_KEY 是 ModelScope 访问令牌；也可能是生图模型暂不可用。';
   }
-  return '图解生成暂时不可用，请稍后再试。';
+  return '图片生成暂时不可用，请稍后再试。';
 }
 
 function extractImageUrl(node) {
@@ -431,10 +431,10 @@ async function handleImage(request, env) {
 
   const prompt = String((payload && payload.prompt) || '').trim().slice(0, MAX_PROMPT_CHARS);
   if (!prompt) {
-    return json({ error: '请提供想生成的科普图解主题。' }, 400);
+    return json({ error: '请提供想生成的图片主题。' }, 400);
   }
 
-  const fullPrompt = `${prompt}。风格：公益科普宣传插画，扁平化，中文大字清晰，配色温暖，适合老人和儿童阅读，画面简洁。`;
+  const fullPrompt = `${prompt}。风格：清新现代的插画，构图简洁，配色自然；如画面需要文字，请使用清晰易读的中文。`;
   const candidates = [IMAGE_MODEL, ...IMAGE_FALLBACKS];
 
   let lastStatus = 0;
@@ -502,7 +502,7 @@ async function handleImage(request, env) {
           }
           const status = task.data && (task.data.task_status || task.data.status || '');
           if (/FAILED|ERROR/i.test(String(status))) {
-            return json({ error: '图解生成失败，可能今日免费额度已用完，请稍后再试。' }, 502);
+            return json({ error: '图片生成失败，可能今日免费额度已用完，请稍后再试。' }, 502);
           }
           image = extractImageUrl(task.data);
           if (image) break;
@@ -510,7 +510,7 @@ async function handleImage(request, env) {
       }
 
       if (!image && taskId) {
-        return json({ error: '图解仍在生成中，请稍后再试；若持续失败可能是今日免费额度已用完。' }, 504);
+        return json({ error: '图片仍在生成中，请稍后再试；若持续失败可能是今日免费额度已用完。' }, 504);
       }
       if (!image) {
         return json({ error: 'AI 没有返回图片，可能今日免费额度已用完。' }, 502);

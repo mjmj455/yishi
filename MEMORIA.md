@@ -26,3 +26,18 @@
 - 2026-12-05: 第二次线上探活：`.cn` 403 文案变为「associated Aliyun account is real-name verified」→ 阿里云已绑定，但**实名认证未完成**；完成入口 `https://www.modelscope.cn/my/accountsettings`。代码已区分 bind / real-name 两类 403 并给中文提示。
 - 2026-12-05: 第三次线上探活：`.cn` 403 文案变为「complete your profile via email verification / verified accounts」→ 还需完成 ModelScope **邮箱/账户验证**（`https://modelscope.cn/my/settings/account`）。代码已识别 email-verification / 实名 / 绑定 三类 403，并把 401（令牌/模型）与 403（账号状态）提示分开。
 - 2026-12-05: 最终验证成功：线上 `/api/diag?probe=1` 的 `.cn` 返回 200，`/api/chat` 返回 `Qwen/Qwen3.5-35B-A3B` 正常回复。根因是魔搭账号验证（邮箱/实名），不是令牌或模型；验证通过后即恢复。
+- 2026-12-05: 完成 M4：`js/games.js`（防诈/急救各 5 题、即时判分与解析、本机最佳 `yishi_game_best`、`game_scores` 排行榜按用户去重取最高分）；`js/tools.js`（`software_links` 官方导航、投递时用 Web Crypto 本地算 SHA-256、上传 `software-private` 私有桶、`software_submissions` 我的投递）；`supabase/m4.sql` 建表/RLS/桶与可选官方入口种子。
+- 2026-12-05: M4 首次使用需在 Supabase SQL Editor 以 postgres 执行 `supabase/m4.sql`；否则排行榜/投递会明确提示缺表或缺权限。
+- 2026-12-05: M4 的文件选择与 SHA-256 在 Hefesto 内置预览里可能不可用（WebView 无文件选择器；`file://` 无 Web Crypto），需用手机浏览器打开部署网址。
+- 2026-12-05: M4 的 `software-private` 为私有桶；投递后文件路径为 `${user_id}/时间戳_随机.扩展名`，审核与公开下载留到 M5。
+- 2026-12-05: 按用户要求移除闯关模块：删除答题页、底部导航入口、`js/games.js`、`game_scores` 建表逻辑与闯关样式；导航改为四标签（学习、AI助手、工具、我的）。
+- 2026-12-05: 学习页改版为视频网站首页：`js/home.js` 渲染推荐卡片、热门视频 Top10、游戏排名 Top10（暂为模拟数据）；原「全部视频」分类/搜索/播放/投稿保留，AI 与工具页保留。
+- 2026-12-05: 工具库 SQL 由 `supabase/m4.sql` 迁移为 `supabase/tools.sql`，不再创建闯关表，并增加 `drop table if exists public.game_scores cascade;` 清理旧表；`js/tools.js` 的空状态类名改为 `.empty-box`。
+
+- 2026-12-05: 完成 B 站风格重构：底部导航改为首页/AI助手/工具/我的；首页含顶部搜索+头像、横向频道栏、双列瀑布流推荐、热门视频 Top10、游戏 Top10、学习文章（可展开）与学习视频；旧 `#study` 映射到 `home`。
+- 2026-12-05: 首页推荐/热门使用 `js/home.js` 的 `MOCK_VIDEOS` 模拟数据，渐变封面；学习视频仍来自 Supabase `videos`。以后接入真实普通视频时，查询已通过视频并映射为卡片数据即可。
+- 2026-12-05: 新增游戏发布与审核：`games` 表、发布弹窗、我的游戏、管理员待审核列表（通过/驳回）；发布后默认 `pending`，通过后进入游戏 Top10。
+- 2026-12-05: AI 改为通用助手：Worker `SYSTEM_PROMPT` 不再限定公益/养老，生活、学习、写作、科技等都可回答；图片生成文案改为通用图片。
+- 2026-12-05: 完整 SQL 迁移改为 `supabase/m6.sql`（用户、视频、收藏、举报、游戏、工具、Storage 与种子），删除旧 `supabase/tools.sql`；本机无 Supabase 连接串/服务密钥/访问令牌，无法自动执行，需在 SQL Editor 手动运行一次。
+- 2026-12-05: 首页游戏榜在 `games` 无已通过数据时显示模拟 Top10；管理员审核通过真实游戏后自动切换为真实榜单。
+- 2026-12-05: 自检通过：`node --check` 全部 JS、HTML 标签/重复 ID 检查、`npm run check`（wrangler dry-run）均正常；`hefesto_pagina` 390px 与 1280px 截图无横向溢出。首页推荐区模拟数据能正常渲染；游戏表未建时自动回落模拟榜。

@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>益事 · 公益常识学习与 AI 助手</title>
-  <meta name="description" content="面向老人、儿童与成年人的公益常识学习、AI 科普答疑、趣味闯关与绿色软件安全导航。">
+  <title>益事 · 发现好视频</title>
+  <meta name="description" content="益事视频社区：发现生活、美食、旅游、影视、音乐、科技、搞笑与学习内容，AI 助手什么问题都能问。">
   <meta name="theme-color" content="#0f766e">
   <link rel="icon" href="imagenes/logo.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.webmanifest">
@@ -13,16 +13,24 @@
 <body>
   <header class="cabecera">
     <div class="cabecera-interior">
-      <a href="#study" class="marca" id="brand-home">
-        <img src="imagenes/logo.svg" alt="益事图标" width="32" height="32" class="marca-logo">
+      <a href="#home" class="marca" id="brand-home">
+        <img src="imagenes/logo.svg" alt="益事图标" width="34" height="34" class="marca-logo">
         <span class="marca-texto">
           <strong>益事</strong>
-          <small>公益常识 · AI 助手</small>
+          <small>视频社区</small>
         </span>
       </a>
-      <button type="button" class="estado-usuario" id="header-user-pill" aria-label="前往我的账号">
-        <span class="estado-punto" id="header-dot"></span>
-        <span id="header-user-text">未登录</span>
+
+      <form class="buscador" id="site-search-form" role="search">
+        <span class="buscador-icono" aria-hidden="true">🔍</span>
+        <input type="search" id="site-search" placeholder="搜索视频、游戏、学习内容" aria-label="全站搜索" autocomplete="off">
+        <button type="submit" class="buscador-enviar">搜索</button>
+      </form>
+
+      <button type="button" class="avatar-usuario" id="header-user-pill" aria-label="前往我的账号">
+        <span class="avatar-usuario-letra" id="header-avatar" aria-hidden="true">👤</span>
+        <span class="estado-punto" id="header-dot" aria-hidden="true"></span>
+        <span id="header-user-text" class="oculto-visual">未登录</span>
       </button>
     </div>
   </header>
@@ -30,49 +38,117 @@
   <main class="contenedor">
     <div id="global-banner" class="banner" role="status" hidden></div>
 
-    <!-- 1. 学习（M2 公益常识学习模块） -->
-    <section data-vista-panel="study" class="panel">
-      <figure class="portada-card">
-        <img src="imagenes/portada.svg" alt="益事公益常识学习与 AI 助手横幅" width="1200" height="400">
-      </figure>
-
-      <div class="seccion-titulo seccion-centro">
-        <div>
-          <h1>公益常识课堂</h1>
-          <p class="nota">防诈、急救、安全一看就懂，欢迎投稿分享公益知识。</p>
+    <section data-vista-panel="home" class="panel">
+      <nav class="canales" aria-label="频道分类">
+        <div class="chips-scroll" id="home-channels" role="tablist">
+          <button type="button" class="chip canal" data-canal="推荐" aria-selected="true">推荐</button>
+          <button type="button" class="chip canal" data-canal="热门" aria-selected="false">热门</button>
+          <button type="button" class="chip canal" data-canal="学习" aria-selected="false">学习</button>
+          <button type="button" class="chip canal" data-canal="游戏" aria-selected="false">游戏</button>
+          <button type="button" class="chip canal" data-canal="生活" aria-selected="false">生活</button>
+          <button type="button" class="chip canal" data-canal="美食" aria-selected="false">美食</button>
+          <button type="button" class="chip canal" data-canal="旅游" aria-selected="false">旅游</button>
+          <button type="button" class="chip canal" data-canal="影视" aria-selected="false">影视</button>
+          <button type="button" class="chip canal" data-canal="音乐" aria-selected="false">音乐</button>
+          <button type="button" class="chip canal" data-canal="科技" aria-selected="false">科技</button>
+          <button type="button" class="chip canal" data-canal="搞笑" aria-selected="false">搞笑</button>
         </div>
-        <button type="button" class="boton" id="open-upload-btn">+ 投稿视频</button>
-      </div>
+      </nav>
 
-      <div class="study-toolbar">
-        <div class="chips-scroll" role="tablist" aria-label="课程分类">
-          <button type="button" class="chip" data-study-cat="all" aria-selected="true">全部</button>
-          <button type="button" class="chip" data-study-cat="elder" aria-selected="false">🌿 银发课堂</button>
-          <button type="button" class="chip" data-study-cat="kid" aria-selected="false">🧸 童心守护</button>
-          <button type="button" class="chip" data-study-cat="adult" aria-selected="false">🛡️ 成人通识</button>
-          <button type="button" class="chip" data-study-cat="favorites" aria-selected="false" id="chip-favorites" hidden>⭐ 我的收藏</button>
-          <button type="button" class="chip" data-study-cat="mine" aria-selected="false" id="chip-mine" hidden>📤 我的投稿</button>
+      <section class="home-bloque" id="seccion-recomendados" aria-labelledby="home-reco-title">
+        <div class="home-cabeza">
+          <div>
+            <h2 id="home-reco-title">推荐</h2>
+            <p class="nota" id="home-reco-sub">为你挑选的示例视频</p>
+          </div>
+          <button type="button" class="boton-次" data-open-publish>+ 发布</button>
+        </div>
+        <div class="masonry" id="home-recommended" aria-live="polite"></div>
+        <div class="empty-box" id="home-reco-empty" hidden>没有找到匹配的视频，换个关键词或频道试试。</div>
+      </section>
+
+      <section class="home-bloque" id="seccion-populares" aria-labelledby="home-hot-videos-title">
+        <div class="home-cabeza">
+          <div>
+            <h2 id="home-hot-videos-title">热门视频 Top10</h2>
+            <p class="nota">按播放量 · 示例数据</p>
+          </div>
+        </div>
+        <div class="ranking-list" id="home-hot-videos" aria-live="polite"></div>
+      </section>
+
+      <section class="home-bloque" id="seccion-juegos" aria-labelledby="home-hot-games-title">
+        <div class="home-cabeza">
+          <div>
+            <h2 id="home-hot-games-title">游戏排行 Top10</h2>
+            <p class="nota" id="home-games-nota">按热度 · 示例数据</p>
+          </div>
+          <button type="button" class="boton-次" id="open-game-publish">+ 发布游戏</button>
+        </div>
+        <div class="ranking-list" id="home-hot-games" aria-live="polite"></div>
+        <div id="game-section-feedback" class="feedback" role="status" hidden></div>
+
+        <article class="tarjeta mis-juegos-card" id="my-games-card" hidden>
+          <div class="admin-card-head">
+            <h3>我的游戏发布</h3>
+            <button type="button" class="boton-次" id="my-games-refresh">刷新</button>
+          </div>
+          <div class="my-games" id="my-games" aria-live="polite"></div>
+        </article>
+
+        <article class="tarjeta mis-juegos-card" id="admin-games-card" hidden>
+          <div class="admin-card-head">
+            <h3>待审核游戏</h3>
+            <button type="button" class="boton-次" id="admin-games-refresh">刷新</button>
+          </div>
+          <p class="nota">管理员可在这里通过或驳回社区提交的游戏；通过后进入游戏排行。</p>
+          <div class="my-games" id="admin-games" aria-live="polite"></div>
+        </article>
+      </section>
+
+      <section class="home-bloque" id="seccion-aprender" aria-labelledby="home-learning-title">
+        <div class="home-cabeza">
+          <div>
+            <h2 id="home-learning-title">学习分区</h2>
+            <p class="nota">防诈、急救、食品安全等常识文章与学习视频</p>
+          </div>
+          <button type="button" class="boton-次" data-open-publish>+ 发布视频</button>
         </div>
 
-        <div class="fila">
-          <input type="search" id="study-search" class="input-busqueda" placeholder="搜索课程标题或简介…" aria-label="搜索课程">
-          <button type="button" class="boton-次" id="study-refresh-btn">刷新</button>
-        </div>
-      </div>
+        <div class="article-list" id="home-articles" aria-live="polite"></div>
+        <div class="empty-box" id="home-articles-empty" hidden>没有找到匹配的学习文章。</div>
 
-      <div id="study-feedback" class="feedback" role="status" hidden></div>
+        <article class="learning-videos">
+          <div class="admin-card-head">
+            <h3>学习视频</h3>
+            <button type="button" class="boton-次" id="study-refresh-btn">刷新</button>
+          </div>
 
-      <div id="video-list" class="rejilla-dos" aria-live="polite">
-        <article class="tarjeta"><p class="nota">正在加载课程列表…</p></article>
-      </div>
+          <div class="chips-scroll" role="tablist" aria-label="学习视频分类">
+            <button type="button" class="chip" data-study-cat="all" aria-selected="true">全部</button>
+            <button type="button" class="chip" data-study-cat="elder" aria-selected="false">🌿 银发课堂</button>
+            <button type="button" class="chip" data-study-cat="kid" aria-selected="false">🧸 童心守护</button>
+            <button type="button" class="chip" data-study-cat="adult" aria-selected="false">🛡️ 成人通识</button>
+            <button type="button" class="chip" data-study-cat="favorites" aria-selected="false" id="chip-favorites" hidden>⭐ 我的收藏</button>
+            <button type="button" class="chip" data-study-cat="mine" aria-selected="false" id="chip-mine" hidden>📤 我的投稿</button>
+          </div>
+
+          <input type="search" id="study-search" hidden>
+
+          <div id="study-feedback" class="feedback" role="status" hidden></div>
+
+          <div id="video-list" class="learning-video-list" aria-live="polite">
+            <article class="tarjeta"><p class="nota">正在加载学习视频…</p></article>
+          </div>
+        </article>
+      </section>
     </section>
 
-    <!-- 2. AI 助手（M3） -->
     <section data-vista-panel="ai" class="panel" hidden>
       <div class="seccion-titulo">
         <div>
-          <h1>AI 公益助手</h1>
-          <p class="nota">用大白话解答防诈、急救、食品安全等常识；聊天记录只保存在本机浏览器。</p>
+          <h1>AI 助手</h1>
+          <p class="nota">什么问题都能问：生活、学习、写作、科技、健康常识都可以；聊天记录只保存在本机浏览器。</p>
         </div>
         <button type="button" class="boton-次" id="ai-clear-btn">清空对话</button>
       </div>
@@ -83,10 +159,10 @@
         <div class="ai-messages" id="ai-messages" aria-live="polite"></div>
 
         <div class="ai-sugerencias" id="ai-suggestions" aria-label="示例问题">
-          <button type="button" class="chip" data-ai-suggest="接到自称公检法的电话，让我把钱转到安全账户，该怎么办？">冒充公检法来电怎么办？</button>
-          <button type="button" class="chip" data-ai-suggest="家里老人被推销高价保健品，我该怎么劝阻？">劝阻高价保健品</button>
-          <button type="button" class="chip" data-ai-suggest="孩子被异物卡喉了，海姆立克急救怎么操作？">异物卡喉急救</button>
-          <button type="button" class="chip" data-ai-suggest="如何辨别超市里食品是否过期和变质？">辨别食品变质</button>
+          <button type="button" class="chip" data-ai-suggest="帮我写一段给朋友的生日祝福，温暖一点。">写生日祝福</button>
+          <button type="button" class="chip" data-ai-suggest="番茄炒蛋怎么做才好吃？给我一个简单的家常做法。">番茄炒蛋怎么做</button>
+          <button type="button" class="chip" data-ai-suggest="手机内存不够用，有哪些不花钱的清理方法？">手机内存清理</button>
+          <button type="button" class="chip" data-ai-suggest="接到自称公检法的电话，让我把钱转到安全账户，该怎么办？">遇到诈骗电话</button>
         </div>
 
         <div class="ai-composer">
@@ -94,76 +170,58 @@
             <img id="ai-attach-img" alt="待发送的图片预览">
             <button type="button" class="ai-attach-remove" id="ai-attach-remove" aria-label="移除图片">✕</button>
           </div>
-          <textarea id="ai-input" class="ai-textarea" rows="2" maxlength="1000" placeholder="输入你的问题，或先点下方「图片」发送照片…"></textarea>
+          <textarea id="ai-input" class="ai-textarea" rows="2" maxlength="1000" placeholder="输入你的问题，或点下方「图片」发送照片…"></textarea>
           <div class="ai-botones">
             <label class="boton-次 ai-attach-btn" for="ai-image-input">📷 图片</label>
             <input type="file" id="ai-image-input" accept="image/*" hidden>
-            <button type="button" class="boton-次" id="ai-image-gen-btn">🎨 画图解</button>
+            <button type="button" class="boton-次" id="ai-image-gen-btn">🎨 画图</button>
             <button type="button" class="boton" id="ai-send-btn">发送</button>
           </div>
-          <p class="nota" id="ai-hint">文字问答与拍照识图免费；科普插图生成可能受每日免费额度限制。</p>
+          <p class="nota" id="ai-hint">文字问答与拍照识图免费；图片生成可能受每日免费额度限制。</p>
         </div>
       </div>
     </section>
 
-    <!-- 3. 闯关 -->
-    <section data-vista-panel="games" class="panel" hidden>
-      <div class="seccion-titulo">
-        <div>
-          <h1>常识闯关</h1>
-          <p class="nota">边玩边记公益常识，成绩将记录到云端排行榜。</p>
-        </div>
-        <span class="etiqueta-fase">M4 即将上线</span>
-      </div>
-
-      <div class="rejilla-dos">
-        <article class="tarjeta">
-          <div class="tarjeta-icono" aria-hidden="true">🎯</div>
-          <h2>防诈火眼金睛</h2>
-          <p class="nota">识别仿冒客服、虚假中奖与养老理财骗局，守住钱包。</p>
-        </article>
-        <article class="tarjeta">
-          <div class="tarjeta-icono" aria-hidden="true">🚑</div>
-          <h2>急救黄金四分钟</h2>
-          <p class="nota">情景选择演练烫伤、异物卡喉与中暑的正确处置顺序。</p>
-        </article>
-      </div>
-    </section>
-
-    <!-- 4. 工具 -->
     <section data-vista-panel="tools" class="panel" hidden>
       <div class="seccion-titulo">
         <div>
-          <h1>绿色软件与安全导航</h1>
-          <p class="nota">收录官方正版工具链接，支持文件本地校验与安全投递。</p>
+          <h1>工具箱</h1>
+          <p class="nota">绿色软件官方入口与安全投递；文件指纹只在本机计算。</p>
         </div>
-        <span class="etiqueta-fase">M4 即将上线</span>
+        <button type="button" class="boton" id="open-software-submit">+ 投递软件</button>
       </div>
 
-      <div class="rejilla-dos">
-        <article class="tarjeta">
-          <div class="tarjeta-icono" aria-hidden="true">🔗</div>
-          <h2>官方软件导航库</h2>
-          <p class="nota">只收录经核验的官方网站地址，避免老人与新手误点捆绑下载站。</p>
-        </article>
-        <article class="tarjeta">
-          <div class="tarjeta-icono" aria-hidden="true">🔍</div>
-          <h2>软件安全投递</h2>
-          <p class="nota">手机浏览器本地计算 SHA-256 指纹，不占用云端推理代理算力。</p>
-        </article>
-      </div>
+      <div id="tools-feedback" class="feedback" role="status" hidden></div>
+
+      <article class="tarjeta">
+        <div class="admin-card-head">
+          <h3>官方软件导航</h3>
+          <button type="button" class="boton-次" id="software-links-refresh">刷新</button>
+        </div>
+        <div class="tools-links" id="software-links" aria-live="polite">
+          <p class="nota">正在加载官方入口…</p>
+        </div>
+      </article>
+
+      <article class="tarjeta">
+        <div class="admin-card-head">
+          <h3>我的软件投递</h3>
+          <button type="button" class="boton-次" id="software-mine-refresh">刷新</button>
+        </div>
+        <div class="tools-submissions" id="software-mine" aria-live="polite">
+          <p class="nota">登录后可查看自己的投递状态。</p>
+        </div>
+      </article>
     </section>
 
-    <!-- 5. 我的 -->
     <section data-vista-panel="profile" class="panel" hidden>
       <div class="seccion-titulo">
         <div>
-          <h1>个人中心</h1>
+          <h1>我的</h1>
           <p class="nota">使用邮箱注册或登录，数据安全存储在 Supabase。</p>
         </div>
       </div>
 
-      <!-- 未登录面板 -->
       <div id="auth-view" class="tarjeta auth-card">
         <div class="auth-tabs" role="tablist" aria-label="登录或注册">
           <button type="button" class="auth-tab" data-auth-mode="login" aria-selected="true">账号登录</button>
@@ -192,7 +250,6 @@
         </form>
       </div>
 
-      <!-- 已登录面板 -->
       <div id="profile-view" class="profile-stack" hidden>
         <article class="tarjeta profile-hero">
           <div class="avatar" id="profile-avatar" aria-hidden="true">益</div>
@@ -238,18 +295,16 @@
     </section>
   </main>
 
+  <button type="button" class="fab-publicar" id="fab-publish" aria-label="发布视频或游戏" data-open-publish>+</button>
+
   <nav class="barra-inferior" role="tablist" aria-label="主导航">
-    <button type="button" role="tab" data-vista="study" aria-selected="true">
-      <span class="nav-ico" aria-hidden="true">📖</span>
-      <span>学习</span>
+    <button type="button" role="tab" data-vista="home" aria-selected="true">
+      <span class="nav-ico" aria-hidden="true">🏠</span>
+      <span>首页</span>
     </button>
     <button type="button" role="tab" data-vista="ai" aria-selected="false">
       <span class="nav-ico" aria-hidden="true">🤖</span>
       <span>AI助手</span>
-    </button>
-    <button type="button" role="tab" data-vista="games" aria-selected="false">
-      <span class="nav-ico" aria-hidden="true">🎮</span>
-      <span>闯关</span>
     </button>
     <button type="button" role="tab" data-vista="tools" aria-selected="false">
       <span class="nav-ico" aria-hidden="true">🧰</span>
@@ -261,7 +316,27 @@
     </button>
   </nav>
 
-  <!-- 视频播放与互动弹窗 -->
+  <div class="publish-sheet" id="publish-sheet" hidden>
+    <div class="publish-backdrop" data-close-publish></div>
+    <div class="publish-panel" role="dialog" aria-modal="true" aria-labelledby="publish-title">
+      <div class="publish-head">
+        <h2 id="publish-title">发布内容</h2>
+        <button type="button" class="modal-cerrar" data-close-publish aria-label="关闭发布面板">✕</button>
+      </div>
+      <p class="nota">视频审核通过后进入学习分区；游戏审核通过后进入游戏榜。</p>
+      <button type="button" class="publish-opcion" id="open-upload-btn">
+        <span class="publish-icono" aria-hidden="true">🎬</span>
+        <span class="publish-texto"><strong>发布视频</strong><small>本地文件或视频链接，提交后等待审核</small></span>
+        <span class="publish-flecha" aria-hidden="true">›</span>
+      </button>
+      <button type="button" class="publish-opcion" id="open-game-upload">
+        <span class="publish-icono" aria-hidden="true">🎮</span>
+        <span class="publish-texto"><strong>发布游戏</strong><small>填写游戏名称、链接和简介，提交后等待审核</small></span>
+        <span class="publish-flecha" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </div>
+
   <div id="video-player-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="player-title" hidden>
     <div class="modal-caja">
       <div class="modal-cabecera">
@@ -308,20 +383,31 @@
     </div>
   </div>
 
-  <!-- 视频投稿弹窗 -->
+  <div id="demo-video-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-video-title" hidden>
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h2 id="demo-video-title">示例视频</h2>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="demo-video-modal" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="demo-portada" id="demo-portada" aria-hidden="true"></div>
+      <p class="nota" id="demo-video-desc"></p>
+      <div class="demo-aviso">示例数据 · 接入真实视频后这里会直接播放</div>
+    </div>
+  </div>
+
   <div id="video-upload-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title" hidden>
     <div class="modal-caja">
       <div class="modal-cabecera">
-        <h2 id="upload-modal-title">投稿公益常识视频</h2>
+        <h2 id="upload-modal-title">发布视频</h2>
         <button type="button" class="modal-cerrar" data-cerrar-modal="video-upload-modal" aria-label="关闭弹窗">✕</button>
       </div>
       <form id="upload-form" class="formulario">
         <label class="campo">
           <span>视频标题</span>
-          <input type="text" id="upload-title" maxlength="60" placeholder="例如：警惕冒充公检法诈骗" required>
+          <input type="text" id="upload-title" maxlength="60" placeholder="例如：海姆立克急救法完整演示" required>
         </label>
         <label class="campo">
-          <span>适用人群分类</span>
+          <span>学习分类</span>
           <select id="upload-category" required>
             <option value="elder">🌿 银发课堂</option>
             <option value="kid">🧸 童心守护</option>
@@ -332,7 +418,7 @@
           <span>内容简介（选填）</span>
           <textarea id="upload-intro" rows="3" maxlength="300" placeholder="简单说明本视频讲了什么实用常识…"></textarea>
         </label>
-        <div class="auth-tabs" role="tablist" aria-label="投稿方式">
+        <div class="auth-tabs" role="tablist" aria-label="发布方式">
           <button type="button" class="auth-tab" data-upload-mode="file" aria-selected="true">本地上传视频</button>
           <button type="button" class="auth-tab" data-upload-mode="url" aria-selected="false">填写视频链接</button>
         </div>
@@ -356,11 +442,79 @@
     </div>
   </div>
 
+  <div id="game-upload-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="game-upload-title" hidden>
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h2 id="game-upload-title">发布游戏</h2>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="game-upload-modal" aria-label="关闭弹窗">✕</button>
+      </div>
+      <form id="game-upload-form" class="formulario">
+        <label class="campo">
+          <span>游戏名称</span>
+          <input type="text" id="game-name" maxlength="60" placeholder="例如：反诈大冒险" required>
+        </label>
+        <label class="campo">
+          <span>游戏分类</span>
+          <select id="game-category" required>
+            <option value="益智">益智</option>
+            <option value="休闲">休闲</option>
+            <option value="动作">动作</option>
+            <option value="模拟">模拟</option>
+            <option value="教育">教育</option>
+            <option value="其他">其他</option>
+          </select>
+        </label>
+        <label class="campo">
+          <span>游戏简介（选填）</span>
+          <textarea id="game-intro" rows="3" maxlength="300" placeholder="简单说明玩法、适合人群…"></textarea>
+        </label>
+        <label class="campo">
+          <span>游戏链接（https:// 开头）</span>
+          <input type="url" id="game-url" placeholder="https://example.com/game" required>
+        </label>
+        <div id="game-upload-feedback" class="feedback" role="status" hidden></div>
+        <button type="submit" class="boton boton-ancho" id="game-upload-submit">提交并等待审核</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="software-submit-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="software-submit-title" hidden>
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h2 id="software-submit-title">投递绿色软件</h2>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="software-submit-modal" aria-label="关闭弹窗">✕</button>
+      </div>
+      <form id="software-submit-form" class="formulario">
+        <label class="campo">
+          <span>软件名称</span>
+          <input type="text" id="software-name" maxlength="60" placeholder="例如：某官方输入法" required>
+        </label>
+        <label class="campo">
+          <span>官方网站（选填）</span>
+          <input type="url" id="software-official-url" placeholder="https://…">
+        </label>
+        <label class="campo" for="software-file">
+          <span>选择安装包（不超过 50MB）</span>
+          <input type="file" id="software-file" accept=".exe,.msi,.apk,.dmg,.pkg,.zip,.7z,.rar,.gz,.tgz,.deb,.rpm">
+        </label>
+        <p class="nota" id="software-file-info">未选择文件。支持 Windows / Android / macOS 安装包或压缩包；文件会上传到私有存储待审核，SHA-256 只在本机计算。</p>
+        <label class="campo">
+          <span>SHA-256 指纹</span>
+          <input type="text" id="software-hash" readonly placeholder="选择文件后自动计算">
+        </label>
+        <div id="software-submit-feedback" class="feedback" role="status" hidden></div>
+        <button type="submit" class="boton boton-ancho" id="software-submit-btn">提交审核</button>
+      </form>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/study.js"></script>
   <script src="js/ai.js"></script>
+  <script src="js/home.js"></script>
+  <script src="js/tools.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

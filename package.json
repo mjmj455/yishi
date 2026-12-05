@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "益事 · 公益常识学习与 AI 助手（Cloudflare Workers + 静态资源）",
+  "description": "益事 · 视频社区与通用 AI 助手（Cloudflare Workers + 静态资源）",
   "scripts": {
     "dev": "wrangler dev",
     "deploy": "wrangler deploy",

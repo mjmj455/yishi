@@ -11,6 +11,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const headerUserPill = document.getElementById('header-user-pill');
   const headerDot = document.getElementById('header-dot');
   const headerUserText = document.getElementById('header-user-text');
+  const headerAvatar = document.getElementById('header-avatar');
   const globalBanner = document.getElementById('global-banner');
 
   const authView = document.getElementById('auth-view');
@@ -46,8 +47,10 @@ document.addEventListener('DOMContentLoaded', () => {
   let pendingNickname = '';
 
   function switchTab(vista) {
-    const valid = Array.from(panels).some((p) => p.dataset.vistaPanel === vista);
-    const target = valid ? vista : 'study';
+    const aliases = { study: 'home' };
+    const requested = aliases[vista] || vista;
+    const valid = Array.from(panels).some((p) => p.dataset.vistaPanel === requested);
+    const target = valid ? requested : 'home';
 
     tabButtons.forEach((btn) => {
       btn.setAttribute('aria-selected', String(btn.dataset.vista === target));
@@ -55,6 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
     panels.forEach((panel) => {
       panel.hidden = panel.dataset.vistaPanel !== target;
     });
+    document.body.dataset.vista = target;
 
     try {
       localStorage.setItem(TAB_KEY, target);
@@ -101,6 +105,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!currentUser) {
       headerDot.classList.remove('en-linea');
       headerUserText.textContent = '未登录';
+      if (headerAvatar) headerAvatar.textContent = '👤';
+      headerUserPill.setAttribute('aria-label', '前往我的账号');
       authView.hidden = false;
       profileView.hidden = true;
       return;
@@ -112,6 +118,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     headerDot.classList.add('en-linea');
     headerUserText.textContent = isAdmin ? `${displayName} · 管理` : displayName;
+    if (headerAvatar) headerAvatar.textContent = displayName.slice(0, 1) || '益';
+    headerUserPill.setAttribute('aria-label', `我的账号：${displayName}`);
 
     authView.hidden = true;
     profileView.hidden = false;
@@ -125,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
     profileRoleBadge.classList.toggle('es-admin', isAdmin);
 
     if (isAdmin) {
-      adminStatusDesc.textContent = '已激活管理员权限！后续在 M5 中你可以在这里审核视频、绿色软件投稿和处理举报。';
+      adminStatusDesc.textContent = '已激活管理员权限！可以审核学习视频、游戏投稿和绿色软件投递，并处理举报。';
       adminSqlText.hidden = true;
       adminSqlActions.hidden = true;
     } else {
@@ -159,7 +167,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
   brandHome.addEventListener('click', (e) => {
     e.preventDefault();
-    switchTab('study');
+    switchTab('home');
   });
   headerUserPill.addEventListener('click', () => switchTab('profile'));
 
@@ -167,13 +175,20 @@ document.addEventListener('DOMContentLoaded', () => {
     tab.addEventListener('click', () => setAuthMode(tab.dataset.authMode));
   });
 
-  // 恢复上次停留的标签页；支持 #study / #ai 等深链接
+  // 恢复上次停留的标签页；旧 #study 深链接会映射到首页
+  let initialTab = 'home';
   try {
     const hashTab = (window.location.hash || '').replace('#', '');
     const savedTab = localStorage.getItem(TAB_KEY);
-    if (hashTab) switchTab(hashTab);
-    else if (savedTab) switchTab(savedTab);
+    if (hashTab) initialTab = hashTab;
+    else if (savedTab) initialTab = savedTab;
   } catch (_) {}
+  switchTab(initialTab);
+
+  window.yishiApp = {
+    switchTab,
+    getState: () => ({ user: currentUser, profile: currentProfile })
+  };
 
   if (!api || !api.client) {
     globalBanner.hidden = false;
@@ -291,11 +306,6 @@ document.addEventListener('DOMContentLoaded', () => {
       logoutBtn.disabled = false;
     }
   });
-
-  window.yishiApp = {
-    switchTab,
-    getState: () => ({ user: currentUser, profile: currentProfile })
-  };
 
   // 初始化登录状态并监听会话变化
   api.client.auth.getSession().then(({ data }) => {

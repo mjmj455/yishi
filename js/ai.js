@@ -1,4 +1,4 @@
-// 益事 M3 AI 公益助手：文本问答、图片识别、科普图解生成与本地对话记录
+// 益事 AI 通用助手：文本问答、图片识别、图片生成与本地对话记录
 document.addEventListener('DOMContentLoaded', () => {
   const cfg = window.YISHI_CONFIG || {};
   const aiCfg = cfg.AI || {};
@@ -98,7 +98,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (msg.image) {
       const img = document.createElement('img');
       img.src = msg.image;
-      img.alt = msg.role === 'user' ? '我发送的图片' : 'AI 生成的科普图解';
+      img.alt = msg.role === 'user' ? '我发送的图片' : 'AI 生成的图片';
       img.loading = 'lazy';
       bubble.appendChild(img);
     } else if (msg.hasImage && msg.role === 'user') {
@@ -116,10 +116,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const box = document.createElement('div');
     box.className = 'ai-bienvenida';
     const h = document.createElement('h2');
-    h.textContent = '你好，我是益事公益助手';
+    h.textContent = '你好，我是益事 AI 助手';
     const p = document.createElement('p');
     p.className = 'nota';
-    p.textContent = '可以问我防诈骗、急救、食品安全、居家安全等常识；也可以发一张截图或照片，我帮你看看有没有风险。';
+    p.textContent = '生活、学习、写作、科技、健康常识都可以问我；也可以发一张图片让我看看，或者让我生成一张示意图。';
     box.appendChild(h);
     box.appendChild(p);
     messagesEl.appendChild(box);
@@ -206,7 +206,7 @@ document.addEventListener('DOMContentLoaded', () => {
         return {
           role: 'user',
           content: [
-            { type: 'text', text: m.text || '请帮我看看这张图片有没有风险。' },
+            { type: 'text', text: m.text || '请帮我看看这张图片。' },
             { type: 'image_url', image_url: { url: m.image } }
           ]
         };
@@ -273,7 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const lastUser = [...history].reverse().find((m) => m.role === 'user' && m.text);
     const prompt = typed || (lastUser ? lastUser.text : '');
     if (!prompt) {
-      showStatus('先在输入框写下想生成的科普图解主题，例如「防电信诈骗三步核查」。', 'error');
+      showStatus('先在输入框写下想生成的图片主题，例如「一只在窗边晒太阳的猫」。', 'error');
       inputEl.focus();
       return;
     }
@@ -281,12 +281,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     showStatus('');
     setBusy(true);
-    history.push({ role: 'user', text: `请生成一张科普图解：${prompt}` });
+    history.push({ role: 'user', text: `请生成一张图片：${prompt}` });
     persist();
     renderAll();
     inputEl.value = '';
     autoGrow();
-    showTyping('正在绘制科普图解，请稍候…');
+    showTyping('正在绘制图片，请稍候…');
 
     try {
       if (window.location.protocol === 'file:') {
@@ -312,17 +312,17 @@ document.addEventListener('DOMContentLoaded', () => {
       removeTyping();
       history.push({
         role: 'assistant',
-        text: '已为你生成科普图解：',
+        text: '已为你生成图片：',
         image: url,
         hasImage: true
       });
       persist();
       renderAll();
-      showStatus('图解已生成。若图片未显示或报额度错误，可稍后再试。', 'ok');
+      showStatus('图片已生成。若图片未显示或报额度错误，可稍后再试。', 'ok');
     } catch (err) {
       removeTyping();
       const msg = String(err && err.message ? err.message : err);
-      history.push({ role: 'assistant', text: `图解生成失败：${msg}`, error: true });
+      history.push({ role: 'assistant', text: `图片生成失败：${msg}`, error: true });
       renderAll();
     } finally {
       setBusy(false);

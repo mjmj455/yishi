@@ -1,4 +1,4 @@
-// 益事 M2 公益常识学习模块：分类筛选、播放统计、点赞收藏、投稿上传、举报与快捷审核
+// 益事学习视频模块：分类筛选、播放统计、点赞收藏、投稿上传、举报与快捷审核
 document.addEventListener('DOMContentLoaded', () => {
   const api = window.yishiApi;
   if (!api || !api.client) return;
@@ -168,11 +168,11 @@ document.addEventListener('DOMContentLoaded', () => {
         ? '还没有收藏视频'
         : activeCat === 'mine'
           ? '你还没有投稿过视频'
-          : '暂时没有匹配的公益课程';
+          : '暂时没有匹配的学习视频';
       const desc = document.createElement('p');
       desc.className = 'nota';
       desc.textContent = activeCat === 'all' && videos.length === 0
-        ? '你可以点击右上角「+ 投稿视频」上传第一个科普视频，并在播放弹窗里直接审核发布。'
+        ? '你可以点击首页的发布按钮上传第一个学习视频，并在播放弹窗里直接审核发布。'
         : '试试切换其他分类或清空搜索关键词。';
       empty.appendChild(title);
       empty.appendChild(desc);
@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const catBadge = document.createElement('span');
       catBadge.className = 'chip-meta';
-      catBadge.textContent = CAT_LABELS[v.category] || '公益课堂';
+      catBadge.textContent = CAT_LABELS[v.category] || '学习视频';
       top.appendChild(catBadge);
 
       if (v.status !== 'approved') {
@@ -216,7 +216,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
       const meta = document.createElement('span');
       meta.className = 'nota';
-      const nick = authorMap.get(v.user_id) || '公益伙伴';
+      const nick = authorMap.get(v.user_id) || '学习伙伴';
       meta.textContent = `${nick} · ${v.plays || 0} 播放 · ${v.likes || 0} 赞`;
 
       const watchBtn = document.createElement('button');
@@ -268,8 +268,8 @@ document.addEventListener('DOMContentLoaded', () => {
     reportForm.reset();
 
     playerTitle.textContent = v.title || '视频播放';
-    playerCat.textContent = CAT_LABELS[v.category] || '公益课堂';
-    playerAuthor.textContent = `发布者：${authorMap.get(v.user_id) || '公益伙伴'} · ${formatDate(v.created_at)}`;
+    playerCat.textContent = CAT_LABELS[v.category] || '学习视频';
+    playerAuthor.textContent = `发布者：${authorMap.get(v.user_id) || '学习伙伴'} · ${formatDate(v.created_at)}`;
     playerIntro.textContent = (v.intro || '').trim() || '暂无文字简介。';
 
     const url = resolveVideoUrl(v.storage_path);
@@ -354,7 +354,7 @@ document.addEventListener('DOMContentLoaded', () => {
       renderVideoList();
       const raw = String(err && err.message ? err.message : err);
       if (/permission denied/i.test(raw)) {
-        showBox(studyFeedback, '学习视频表尚未完成授权（permission denied）。请先在 Supabase SQL Editor 运行本里程碑提供的授权 SQL，再点「刷新」。', 'error');
+        showBox(studyFeedback, '学习视频表尚未完成授权（permission denied）。请先在 Supabase SQL Editor 运行 supabase/m6.sql 提供的授权 SQL，再点「刷新」。', 'error');
       } else {
         showBox(studyFeedback, `加载课程失败：${api.humanizeError(err)}`, 'error');
       }
@@ -498,7 +498,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       const raw = String(err && err.message ? err.message : err);
       if (/row-level security|policy|unauthorized/i.test(raw)) {
-        showBox(uploadFeedback, '存储桶或数据表缺少上传权限，请确认已执行 M2 的 Storage 策略 SQL。', 'error');
+        showBox(uploadFeedback, '存储桶或数据表缺少上传权限，请确认已执行 supabase/m6.sql 里的 Storage 策略。', 'error');
       } else {
         showBox(uploadFeedback, api.humanizeError(err), 'error');
       }
@@ -527,7 +527,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       const raw = String(err && err.message ? err.message : err);
       if (/Could not find the function|inc_likes/i.test(raw)) {
-        showBox(playerFeedback, '请先在 Supabase SQL Editor 执行 M2 SQL 创建 inc_likes 函数。', 'error');
+        showBox(playerFeedback, '请先在 Supabase SQL Editor 执行 supabase/m6.sql 创建 inc_likes 函数。', 'error');
       } else {
         showBox(playerFeedback, api.humanizeError(err), 'error');
       }
