@@ -24,3 +24,4 @@
 - 2026-12-05: Workers 密钥读取已做 `trim()` 和去引号，避免粘贴令牌时带空格/引号导致 401。
 - 2026-12-05: 线上探活（GitHub Actions）确认：密钥正常（`ms-`、39 字符）、`Qwen/Qwen3.5-35B-A3B` 在 `/v1/models` 列表；`.cn` 返回 403「Please bind your Alibaba Cloud account before use.」→ 真正的剩余阻塞是 ModelScope 账号未绑定阿里云（并需实名认证），不是令牌或模型。`.ai` 返回 401 属正常（令牌是 .cn 的）。代码已把该 403 显示为「绑定阿里云」提示。
 - 2026-12-05: 第二次线上探活：`.cn` 403 文案变为「associated Aliyun account is real-name verified」→ 阿里云已绑定，但**实名认证未完成**；完成入口 `https://www.modelscope.cn/my/accountsettings`。代码已区分 bind / real-name 两类 403 并给中文提示。
+- 2026-12-05: 第三次线上探活：`.cn` 403 文案变为「complete your profile via email verification / verified accounts」→ 还需完成 ModelScope **邮箱/账户验证**（`https://modelscope.cn/my/settings/account`）。代码已识别 email-verification / 实名 / 绑定 三类 403，并把 401（令牌/模型）与 403（账号状态）提示分开。

@@ -130,6 +130,9 @@ function normalizeMessages(input) {
 
 function accountHint(text) {
   const t = String(text || '');
+  if (/email (verification|verify)|verify (your )?email|verified account|complete your profile|账户验证|邮箱验证|账号验证/i.test(t)) {
+    return '魔搭账号还没完成邮箱/账户验证。请打开 https://modelscope.cn/my/settings/account 完成邮箱验证和资料补全后再试；令牌本身通常没问题。';
+  }
   if (/real.?name|实名/i.test(t)) {
     return '魔搭账号已绑定阿里云，但阿里云账号还没完成实名认证。请打开 https://www.modelscope.cn/my/accountsettings 完成实名认证后再试；令牌本身通常没问题。';
   }
@@ -144,13 +147,18 @@ function chatError(status, raw, model, ids) {
   if (status === 429 || /quota|额度|rate limit|too many/i.test(text)) {
     return 'AI 免费额度暂时用完了，请过一会儿再试。';
   }
-  if (status === 401 || status === 403) {
+  if (status === 403) {
+    const hint = accountHint(text);
+    if (hint) return hint;
+    return '魔搭以 403 拒绝了请求，通常是账号未完成验证/实名，或该模型无权限。请打开 https://modelscope.cn/my/settings/account 检查账号状态后再试。';
+  }
+  if (status === 401) {
     const hint = accountHint(text);
     if (hint) return hint;
     if (ids && ids.length && model && !ids.includes(model)) {
       return 'AI 模型已下架或暂不可用，请稍后重试。';
     }
-    return 'AI 服务鉴权失败：请确认 MODELSCOPE_API_KEY 是 ModelScope 访问令牌（通常以 ms- 开头，且没有多余空格），账号已绑定阿里云并完成实名认证；若令牌无误，也可能是所选模型已下架。';
+    return 'AI 服务鉴权失败：请确认 MODELSCOPE_API_KEY 是 ModelScope 访问令牌（通常以 ms- 开头，且没有多余空格）；若令牌无误，也可能是所选模型已下架。';
   }
   if (status === 404 || /model.*not.*(found|exist)|no such model/i.test(text)) {
     return 'AI 模型暂不可用，请稍后重试或切换其他模型。';
@@ -163,10 +171,15 @@ function imageError(status, raw) {
   if (status === 429 || /quota|额度|rate limit|too many|insufficient/i.test(text)) {
     return '科普图解生成额度暂时用完了，请明天再试，或先使用文字问答。';
   }
-  if (status === 401 || status === 403) {
+  if (status === 403) {
     const hint = accountHint(text);
     if (hint) return hint;
-    return 'AI 服务鉴权失败：请确认 MODELSCOPE_API_KEY 是 ModelScope 访问令牌、账号已绑定阿里云并实名认证；也可能是生图模型暂不可用。';
+    return '魔搭以 403 拒绝了生图请求，通常是账号未完成验证/实名或该模型无权限。请打开 https://modelscope.cn/my/settings/account 检查账号状态后再试。';
+  }
+  if (status === 401) {
+    const hint = accountHint(text);
+    if (hint) return hint;
+    return 'AI 服务鉴权失败：请确认 MODELSCOPE_API_KEY 是 ModelScope 访问令牌；也可能是生图模型暂不可用。';
   }
   return '图解生成暂时不可用，请稍后再试。';
 }
