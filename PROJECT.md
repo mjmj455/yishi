@@ -42,9 +42,11 @@
   - 完成 `js/study.js` 及配套界面：银发/儿童/成人分类、关键词搜索、我的收藏、我的投稿
   - 支持原生视频播放、播放计数（`inc_plays`）、点赞（`inc_likes`）、收藏（`favorites`）、投稿上传至 Storage `videos` 桶、内容举报（`reports`）及管理员快捷审核
 - [x] **M3：AI 公益助手**
-  - `src/index.js` 的 `/api/chat`：同域代理魔搭 OpenAI 兼容对话接口，纯文本走 `Qwen/Qwen2.5-7B-Instruct`、带图走 `Qwen/Qwen2.5-VL-7B-Instruct`，服务端注入公益助手系统提示并做消息/图片体积校验
+  - `src/index.js` 的 `/api/chat`：同域代理魔搭 OpenAI 兼容对话接口，纯文本与识图统一走 `Qwen/Qwen3.5-35B-A3B`（当前 API-Inference 支持的视觉一体化模型），服务端注入公益助手系统提示并做消息/图片体积校验
   - `src/index.js` 的 `/api/image`：文生图代理（`Qwen/Qwen-Image`），兼容同步返回与异步任务轮询，额度不足时给出友好提示
-  - `src/index.js` 的 `/api/health`：部署自检，返回 `{ ok, keyConfigured }`，不泄露密钥
+  - 魔搭会下架旧模型，且调用已下架模型会返回 401（看起来像鉴权失败）。代码会先查公开的 `/v1/models` 选当前可用模型，并对 `.cn`/`.ai` 两个站点与备用模型做回退
+  - `src/index.js` 的 `/api/health`：部署自检，返回 `{ ok, keyConfigured, keyLooksLikeAccessToken, keyLength, textModel, visionModel, imageModel }`，不泄露密钥
+  - `src/index.js` 的 `/api/diag?probe=1`：临时诊断，用 1 个 token 实际探活魔搭（结果缓存 10 分钟，不返回密钥）
   - `js/ai.js` + `index.html`「AI助手」页：文字问答、拍照识图、科普图解生成、示例问题、清空对话
   - 对话记录仅存 `localStorage`（`yishi_ai_history`），图片不落地存储（刷新后显示占位提示）
   - 密钥只放 Worker 的 Secret `MODELSCOPE_API_KEY`，前端不接触密钥

@@ -1,0 +1,17 @@
+name: diag
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Health
+        run: |
+          curl -sS --max-time 30 https://yishi.255674749.workers.dev/api/health
+          echo
+      - name: Probe
+        run: |
+          curl -sS --max-time 45 "https://yishi.255674749.workers.dev/api/diag?probe=1"
+          echo

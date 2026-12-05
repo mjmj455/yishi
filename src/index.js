@@ -5,10 +5,16 @@
 // 其余请求交给静态资源（index.html / css / js / imagenes）。
 // 密钥只来自 Workers 的 Secret：env.MODELSCOPE_API_KEY。
 
-const BASE = 'https://api-inference.modelscope.cn/v1';
-const TEXT_MODEL = 'Qwen/Qwen2.5-7B-Instruct';
-const VISION_MODEL = 'Qwen/Qwen2.5-VL-7B-Instruct';
+const BASES = [
+  'https://api-inference.modelscope.cn/v1',
+  'https://api-inference.modelscope.ai/v1'
+];
+const TEXT_MODEL = 'Qwen/Qwen3.5-35B-A3B';
+const VISION_MODEL = 'Qwen/Qwen3.5-35B-A3B';
 const IMAGE_MODEL = 'Qwen/Qwen-Image';
+const TEXT_FALLBACKS = ['Qwen/Qwen3.8-Flash-Next', 'Qwen/Qwen3.5-27B', 'Qwen/Qwen4-35B-A3B'];
+const VISION_FALLBACKS = ['PaddlePaddle/ERNIE-4.5-VL-28B-A3B-PT', 'OpenGVLab/InternVL3_5-241B-A28B'];
+const IMAGE_FALLBACKS = ['Qwen/Qwen-Image-2512', 'Tongyi-MAI/Z-Image-Turbo'];
 
 const MAX_MESSAGES = 12;
 const MAX_TEXT_CHARS = 4000;
@@ -46,6 +52,50 @@ function sleep(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function getKey(env) {
+  let key = env && env.MODELSCOPE_API_KEY;
+  if (typeof key !== 'string') return '';
+  key = key.trim();
+  if (
+    (key.startsWith('"') && key.endsWith('"')) ||
+    (key.startsWith("'") && key.endsWith("'"))
+  ) {
+    key = key.slice(1, -1).trim();
+  }
+  return key;
+}
+
+let modelsCache = { at: 0, ids: [] };
+
+async function listModels() {
+  const now = Date.now();
+  if (modelsCache.ids.length && now - modelsCache.at < 10 * 60 * 1000) {
+    return modelsCache.ids;
+  }
+  try {
+    const res = await fetch(`${BASES[0]}/models`, { headers: { Accept: 'application/json' } });
+    if (!res.ok) return modelsCache.ids;
+    const data = await res.json();
+    const ids = (data && data.data ? data.data : [])
+      .map((m) => m && m.id)
+      .filter(Boolean);
+    modelsCache = { at: now, ids };
+    return ids;
+  } catch (_) {
+    return modelsCache.ids;
+  }
+}
+
+function modelCandidates(preferred, fallbacks, ids, kind) {
+  const all = [preferred, ...fallbacks];
+  if (!ids || !ids.length) return all;
+  const available = all.filter((m) => ids.includes(m));
+  if (available.length) return available;
+  if (kind === 'vision') return [preferred];
+  const qwen = ids.find((id) => /^Qwen\/Qwen(3\.5|3\.8|4)/.test(id));
+  return qwen ? [qwen] : [preferred];
+}
+
 function normalizeMessages(input) {
   if (!Array.isArray(input)) return [];
   const out = [];
@@ -78,13 +128,16 @@ function normalizeMessages(input) {
   return out.slice(-MAX_MESSAGES);
 }
 
-function chatError(status, raw) {
+function chatError(status, raw, model, ids) {
   const text = String(raw || '');
   if (status === 429 || /quota|额度|rate limit|too many/i.test(text)) {
     return 'AI 免费额度暂时用完了，请过一会儿再试。';
   }
-  if (status === 401 || status === 403 || /unauthorized|invalid.*(key|token)|api.?key/i.test(text)) {
-    return 'AI 服务鉴权失败，请在 Workers 的 Runtime variables and secrets 里检查 MODELSCOPE_API_KEY（Secret）。';
+  if (status === 401 || status === 403) {
+    if (ids && ids.length && model && !ids.includes(model)) {
+      return 'AI 模型已下架或暂不可用，请稍后重试。';
+    }
+    return 'AI 服务鉴权失败：请确认 MODELSCOPE_API_KEY 是 ModelScope 访问令牌（通常以 ms- 开头，且没有多余空格），账号已绑定阿里云并完成实名认证；若令牌无误，也可能是所选模型已下架。';
   }
   if (status === 404 || /model.*not.*(found|exist)|no such model/i.test(text)) {
     return 'AI 模型暂不可用，请稍后重试或切换其他模型。';
@@ -97,8 +150,8 @@ function imageError(status, raw) {
   if (status === 429 || /quota|额度|rate limit|too many|insufficient/i.test(text)) {
     return '科普图解生成额度暂时用完了，请明天再试，或先使用文字问答。';
   }
-  if (status === 401 || status === 403 || /unauthorized|invalid.*(key|token)/i.test(text)) {
-    return 'AI 服务鉴权失败，请在 Workers 的 Secret 里检查 MODELSCOPE_API_KEY。';
+  if (status === 401 || status === 403) {
+    return 'AI 服务鉴权失败：请确认 MODELSCOPE_API_KEY 是 ModelScope 访问令牌、账号已绑定阿里云并实名认证；也可能是生图模型暂不可用。';
   }
   return '图解生成暂时不可用，请稍后再试。';
 }
@@ -129,16 +182,98 @@ function extractImageUrl(node) {
 }
 
 async function handleHealth(env) {
+  const key = getKey(env);
   return json({
     ok: true,
     worker: 'yishi',
-    keyConfigured: Boolean(env && env.MODELSCOPE_API_KEY),
+    keyConfigured: Boolean(key),
+    keyLooksLikeAccessToken: /^ms-/.test(key),
+    keyLength: key.length,
+    textModel: TEXT_MODEL,
+    visionModel: VISION_MODEL,
+    imageModel: IMAGE_MODEL,
     time: new Date().toISOString()
   });
 }
 
+function probeChat(key, model) {
+  return (async () => {
+    const out = {};
+    for (const base of BASES) {
+      const name = base.includes('.ai/') ? 'ai' : 'cn';
+      try {
+        const res = await fetch(`${base}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'user', content: 'ping' }],
+            temperature: 0,
+            max_tokens: 1,
+            stream: false
+          })
+        });
+        const raw = await res.text();
+        let data = null;
+        try {
+          data = JSON.parse(raw);
+        } catch (_) {}
+        const content = data && data.choices && data.choices[0] && data.choices[0].message
+          ? data.choices[0].message.content
+          : '';
+        const err = data && data.error && data.error.message
+          ? String(data.error.message)
+          : res.ok ? '' : String(raw).slice(0, 200);
+        out[name] = {
+          status: res.status,
+          ok: res.ok,
+          contentLength: typeof content === 'string' ? content.length : 0,
+          error: err ? err.replace(key, '***').slice(0, 240) : ''
+        };
+        if (res.ok) break;
+        if (res.status !== 401 && res.status !== 403) break;
+      } catch (e) {
+        out[name] = { status: 0, ok: false, error: String(e).slice(0, 160) };
+      }
+    }
+    return out;
+  })();
+}
+
+let diagCache = { at: 0, result: null };
+const DIAG_TTL = 10 * 60 * 1000;
+
+async function handleDiag(env, url) {
+  const now = Date.now();
+  if (diagCache.result && now - diagCache.at < DIAG_TTL) {
+    return json({ ...diagCache.result, cached: true });
+  }
+  const key = getKey(env);
+  const ids = await listModels();
+  const textModel = modelCandidates(TEXT_MODEL, TEXT_FALLBACKS, ids, 'text')[0] || TEXT_MODEL;
+  const result = {
+    keyConfigured: Boolean(key),
+    keyLooksLikeAccessToken: /^ms-/.test(key),
+    keyLength: key.length,
+    modelsListed: ids.length,
+    textModel,
+    textModelListed: ids.includes(textModel),
+    visionModel: modelCandidates(VISION_MODEL, VISION_FALLBACKS, ids, 'vision')[0] || VISION_MODEL,
+    imageModel: IMAGE_MODEL,
+    probe: null
+  };
+  if (key && url.searchParams.get('probe') === '1') {
+    result.probe = await probeChat(key, textModel);
+  }
+  diagCache = { at: now, result };
+  return json(result);
+}
+
 async function handleChat(request, env) {
-  const key = env && env.MODELSCOPE_API_KEY;
+  const key = getKey(env);
   if (!key) {
     return json({ error: 'AI 代理未配置密钥：请在 Workers 的 Runtime variables and secrets 添加 Secret 类型的 MODELSCOPE_API_KEY。' }, 500);
   }
@@ -158,53 +293,85 @@ async function handleChat(request, env) {
   const hasImage = messages.some(
     (m) => Array.isArray(m.content) && m.content.some((c) => c.type === 'image_url')
   );
-  const model = hasImage ? VISION_MODEL : TEXT_MODEL;
 
-  let upstream;
-  try {
-    upstream = await fetch(`${BASE}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${key}`
-      },
-      body: JSON.stringify({
-        model,
-        messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
-        temperature: 0.5,
-        max_tokens: 900,
-        stream: false
-      })
-    });
-  } catch (_) {
+  const ids = await listModels();
+  const candidates = modelCandidates(
+    hasImage ? VISION_MODEL : TEXT_MODEL,
+    hasImage ? VISION_FALLBACKS : TEXT_FALLBACKS,
+    ids,
+    hasImage ? 'vision' : 'text'
+  );
+
+  let lastStatus = 0;
+  let lastRaw = '';
+  let usedModel = candidates[0] || (hasImage ? VISION_MODEL : TEXT_MODEL);
+
+  for (let bi = 0; bi < BASES.length; bi += 1) {
+    const base = BASES[bi];
+    const list = bi === 0 ? candidates : candidates.slice(0, 1);
+    for (const model of list) {
+      usedModel = model;
+      let upstream;
+      try {
+        upstream = await fetch(`${base}/chat/completions`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${key}`
+          },
+          body: JSON.stringify({
+            model,
+            messages: [{ role: 'system', content: SYSTEM_PROMPT }, ...messages],
+            temperature: 0.5,
+            max_tokens: 900,
+            stream: false
+          })
+        });
+      } catch (_) {
+        lastStatus = 0;
+        lastRaw = '';
+        continue;
+      }
+
+      const rawText = await upstream.text();
+      lastStatus = upstream.status;
+      lastRaw = rawText;
+
+      if (!upstream.ok) {
+        if (upstream.status !== 401 && upstream.status !== 403 && upstream.status !== 404) {
+          return json({ error: chatError(upstream.status, rawText, model, ids), status: upstream.status }, 502);
+        }
+        if (ids.length && ids.includes(model)) break;
+        continue;
+      }
+
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        return json({ error: 'AI 服务返回格式异常，请稍后再试。' }, 502);
+      }
+
+      const reply = data && data.choices && data.choices[0] && data.choices[0].message
+        ? data.choices[0].message.content
+        : '';
+
+      if (typeof reply !== 'string' || !reply.trim()) {
+        return json({ error: 'AI 没有返回有效内容，请再问一次。' }, 502);
+      }
+
+      return json({ reply: reply.trim(), model });
+    }
+  }
+
+  if (lastStatus === 0) {
     return json({ error: '连接 AI 服务失败，请稍后再试。' }, 502);
   }
-
-  const rawText = await upstream.text();
-  if (!upstream.ok) {
-    return json({ error: chatError(upstream.status, rawText), status: upstream.status }, 502);
-  }
-
-  let data;
-  try {
-    data = JSON.parse(rawText);
-  } catch (_) {
-    return json({ error: 'AI 服务返回格式异常，请稍后再试。' }, 502);
-  }
-
-  const reply = data && data.choices && data.choices[0] && data.choices[0].message
-    ? data.choices[0].message.content
-    : '';
-
-  if (typeof reply !== 'string' || !reply.trim()) {
-    return json({ error: 'AI 没有返回有效内容，请再问一次。' }, 502);
-  }
-
-  return json({ reply: reply.trim(), model });
+  return json({ error: chatError(lastStatus, lastRaw, usedModel, ids), status: lastStatus }, 502);
 }
 
-async function fetchTask(key, taskId) {
-  const res = await fetch(`${BASE}/tasks/${encodeURIComponent(taskId)}`, {
+async function fetchTask(base, key, taskId) {
+  const res = await fetch(`${base}/tasks/${encodeURIComponent(taskId)}`, {
     headers: {
       Authorization: `Bearer ${key}`,
       'X-ModelScope-Task-Type': 'image_generation'
@@ -219,7 +386,7 @@ async function fetchTask(key, taskId) {
 }
 
 async function handleImage(request, env) {
-  const key = env && env.MODELSCOPE_API_KEY;
+  const key = getKey(env);
   if (!key) {
     return json({ error: 'AI 代理未配置密钥：请在 Workers 的 Runtime variables and secrets 添加 Secret 类型的 MODELSCOPE_API_KEY。' }, 500);
   }
@@ -237,69 +404,92 @@ async function handleImage(request, env) {
   }
 
   const fullPrompt = `${prompt}。风格：公益科普宣传插画，扁平化，中文大字清晰，配色温暖，适合老人和儿童阅读，画面简洁。`;
+  const candidates = [IMAGE_MODEL, ...IMAGE_FALLBACKS];
 
-  let upstream;
-  try {
-    upstream = await fetch(`${BASE}/images/generations`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${key}`,
-        'X-ModelScope-Async-Mode': 'true'
-      },
-      body: JSON.stringify({
-        model: IMAGE_MODEL,
-        prompt: fullPrompt,
-        n: 1,
-        size: '1024x1024'
-      })
-    });
-  } catch (_) {
-    return json({ error: '连接 AI 图像服务失败，请稍后再试。' }, 502);
-  }
+  let lastStatus = 0;
+  let lastRaw = '';
 
-  const rawText = await upstream.text();
-  if (!upstream.ok) {
-    return json({ error: imageError(upstream.status, rawText), status: upstream.status }, 502);
-  }
+  for (let bi = 0; bi < BASES.length; bi += 1) {
+    const base = BASES[bi];
+    const list = bi === 0 ? candidates : [IMAGE_MODEL];
+    for (const model of list) {
+      let upstream;
+      try {
+        upstream = await fetch(`${base}/images/generations`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${key}`,
+            'X-ModelScope-Async-Mode': 'true'
+          },
+          body: JSON.stringify({
+            model,
+            prompt: fullPrompt,
+            n: 1,
+            size: '1024x1024'
+          })
+        });
+      } catch (_) {
+        lastStatus = 0;
+        lastRaw = '';
+        continue;
+      }
 
-  let data;
-  try {
-    data = JSON.parse(rawText);
-  } catch (_) {
-    return json({ error: 'AI 图像服务返回格式异常，请稍后再试。' }, 502);
-  }
+      const rawText = await upstream.text();
+      lastStatus = upstream.status;
+      lastRaw = rawText;
 
-  let image = extractImageUrl(data);
-  const taskId = data && (data.task_id || data.id || (data.data && data.data.task_id));
-
-  if (!image && taskId) {
-    for (let i = 0; i < POLL_TIMES && !image; i += 1) {
-      await sleep(POLL_INTERVAL);
-      const task = await fetchTask(key, taskId);
-      if (!task.ok) {
-        if (task.status === 429 || task.status === 401 || task.status === 403) {
-          return json({ error: imageError(task.status, task.raw) }, 502);
+      if (!upstream.ok) {
+        if (upstream.status !== 401 && upstream.status !== 403 && upstream.status !== 404) {
+          return json({ error: imageError(upstream.status, rawText), status: upstream.status }, 502);
         }
         continue;
       }
-      const status = task.data && (task.data.task_status || task.data.status || '');
-      if (/FAILED|ERROR/i.test(String(status))) {
-        return json({ error: '图解生成失败，可能今日免费额度已用完，请稍后再试。' }, 502);
+
+      let data;
+      try {
+        data = JSON.parse(rawText);
+      } catch (_) {
+        return json({ error: 'AI 图像服务返回格式异常，请稍后再试。' }, 502);
       }
-      image = extractImageUrl(task.data);
-      if (image) break;
+
+      let image = extractImageUrl(data);
+      const taskId = data && (data.task_id || data.id || (data.data && data.data.task_id));
+
+      if (!image && taskId) {
+        for (let i = 0; i < POLL_TIMES && !image; i += 1) {
+          await sleep(POLL_INTERVAL);
+          const task = await fetchTask(base, key, taskId);
+          if (!task.ok) {
+            if (task.status === 429 || task.status === 401 || task.status === 403) {
+              return json({ error: imageError(task.status, task.raw) }, 502);
+            }
+            continue;
+          }
+          const status = task.data && (task.data.task_status || task.data.status || '');
+          if (/FAILED|ERROR/i.test(String(status))) {
+            return json({ error: '图解生成失败，可能今日免费额度已用完，请稍后再试。' }, 502);
+          }
+          image = extractImageUrl(task.data);
+          if (image) break;
+        }
+      }
+
+      if (!image && taskId) {
+        return json({ error: '图解仍在生成中，请稍后再试；若持续失败可能是今日免费额度已用完。' }, 504);
+      }
+      if (!image) {
+        return json({ error: 'AI 没有返回图片，可能今日免费额度已用完。' }, 502);
+      }
+
+      return json({ image, model });
     }
   }
 
-  if (!image && taskId) {
-    return json({ error: '图解仍在生成中，请稍后再试；若持续失败可能是今日免费额度已用完。' }, 504);
+  if (lastStatus === 0) {
+    return json({ error: '连接 AI 图像服务失败，请稍后再试。' }, 502);
   }
-  if (!image) {
-    return json({ error: 'AI 没有返回图片，可能今日免费额度已用完。' }, 502);
-  }
-
-  return json({ image, model: IMAGE_MODEL });
+  return json({ error: imageError(lastStatus, lastRaw), status: lastStatus }, 502);
 }
 
 export default {
@@ -313,6 +503,9 @@ export default {
       }
       if (path === '/api/health') {
         return handleHealth(env);
+      }
+      if (path === '/api/diag') {
+        return handleDiag(env, url);
       }
       if (path === '/api/chat') {
         if (request.method !== 'POST') return json({ error: 'Method Not Allowed' }, 405);

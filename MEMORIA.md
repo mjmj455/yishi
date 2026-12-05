@@ -17,3 +17,8 @@
 - 2026-12-05: `.assetsignore` 必须保留：assets 目录为 `./`，用它排除 `node_modules/`、`src/`、`package*.json`、`wrangler.jsonc`、`.agent/`、`.hefesto/`、文档，避免把服务端代码/依赖当公开资源上传。
 - 2026-12-05: 本机 `wrangler dev` 起不来（workerd 的 tcmalloc 虚拟地址空间不足 `MmapAligned() failed`），属手机 Linux 限制；改用 dry-run 验证构建。
 - 2026-12-05: 本机没有 Cloudflare 凭据（无 `CLOUDFLARE_API_TOKEN`、无 `~/.wrangler`、gh 未连接），无法代替用户在云端 deploy；需用户 `wrangler login`/`npm run deploy` 或推送 GitHub 触发 Workers Builds。Secret `MODELSCOPE_API_KEY` 用户已在 Workers 配好。
+- 2026-12-05: 后续 gh 已连接 `@mjmj455`；远端 `mjmj455/yishi` 原为空仓库。已在项目内 `git init -b main`，提交 `5c523dc` 并 push 到 `origin/main`（18 个文件，未包含 .agent/.hefesto/node_modules/.wrangler/dist）。Cloudflare `Workers Builds: yishi` 构建结论 success，线上应已更新。
+- 2026-12-05: 本机 shell 访问 `https://yishi.255674749.workers.dev` 会超时（网络出口限制），无法在这里验证线上 `/api/health`；需用户在手机/浏览器打开确认 `keyConfigured:true`。
+- 2026-12-05: AI「鉴权失败」根因是旧模型已下架：`Qwen/Qwen2.5-7B-Instruct`、`Qwen/Qwen2.5-VL-7B-Instruct` 已不在 API-Inference 的 `/v1/models` 列表里；魔搭对已下架模型返回 401「Authentication failed」，看起来像令牌错。改用 `Qwen/Qwen3.5-35B-A3B`（当前列表内，且官方文档示例支持识图）；`Qwen/Qwen-Image` 属 AIGC 专区，可能不在 `/v1/models` 里但仍可用于生图。
+- 2026-12-05: 魔搭 `/v1/models` 无需鉴权即可读取，可用来判断模型是否仍上线；API-Inference 目前有 `.cn` 与 `.ai` 两个站点/令牌，令牌不通用，代码已对两个 base 做回退。`/api/diag?probe=1` 可做 1-token 真实探活（缓存 10 分钟，不返回密钥）。
+- 2026-12-05: Workers 密钥读取已做 `trim()` 和去引号，避免粘贴令牌时带空格/引号导致 401。
