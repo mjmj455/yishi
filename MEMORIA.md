@@ -41,3 +41,16 @@
 - 2026-12-05: 完整 SQL 迁移改为 `supabase/m6.sql`（用户、视频、收藏、举报、游戏、工具、Storage 与种子），删除旧 `supabase/tools.sql`；本机无 Supabase 连接串/服务密钥/访问令牌，无法自动执行，需在 SQL Editor 手动运行一次。
 - 2026-12-05: 首页游戏榜在 `games` 无已通过数据时显示模拟 Top10；管理员审核通过真实游戏后自动切换为真实榜单。
 - 2026-12-05: 自检通过：`node --check` 全部 JS、HTML 标签/重复 ID 检查、`npm run check`（wrangler dry-run）均正常；`hefesto_pagina` 390px 与 1280px 截图无横向溢出。首页推荐区模拟数据能正常渲染；游戏表未建时自动回落模拟榜。
+
+- 2026-12-06: 完成小红书式社交改造（M7），保留发布视频/游戏、AI、工具、学习文章、登录注册全部旧功能。`supabase/m6.sql` 在原 M1–M6 后追加 M7：profiles 头像/背景/简介/性别/地区、视频/游戏封面、`game_ratings`、`comments`、`friendships`、`messages`、`avatars`/`covers` 公开桶、每周 20 条视频与每 14 天 1 个游戏的发布限制触发器、评分汇总触发器。脚本标注为 M1–M7，仍在 Supabase SQL Editor 以 postgres 手动执行。
+- 2026-12-06: 新增 `js/social.js`（个人主页、评论、好友申请/同意/拒绝/删除、好友列表、私信会话/聊天/未读、游戏详情与 1–5 星评分、资料编辑、头像/背景上传）；暴露 `window.yishiSocial = { openUserProfile, openGame, openFriends, openChat, refreshMessages, refreshUnread, mountComments, refreshIcons, refreshMyFriendsCard }`。
+- 2026-12-06: 底部导航改为 5 个：首页、AI助手、工具、私信、我的；私信仅好友可互发，未读红点；左侧会话列表+右侧聊天，移动端上下堆叠。
+- 2026-12-06: 首页 `js/home.js` 删除 `MOCK_VIDEOS/MOCK_GAMES/demoModal` 与渐变假封面，改为真实已通过视频+游戏混合双列推荐；热门视频/游戏榜无数据显示「暂无视频/暂无数据」；保留频道、搜索、学习文章、发布入口、我的游戏和管理员审核。游戏发布增加封面、评分展示与 14 天限制。
+- 2026-12-06: 个人主页展示背景、头像、昵称、简介、性别、地区、好友数、全部视频/游戏；空状态「暂无内容」；「我的」可编辑资料、换头像、换背景；全站头像可点入对应用户主页。
+- 2026-12-06: 视频/游戏详情均支持评论（登录后发布、按时间倒序、空状态「暂无评论」、评论者头像可点）；游戏详情显示平均分和全部评价，每人每游戏只能评一次。
+- 2026-12-06: 发布限制客户端与 SQL 对齐：视频按 UTC 周一自然周统计 20 条；游戏按 14 天固定周期（1970-01-05 起）统计 1 个；管理员跳过。超出分别提示「本周发布次数已达上限，请下周再试」「游戏发布次数已达上限，请下个周期再试」。
+- 2026-12-06: 全站 emoji 图标已替换为 Lucide（CDN 0.468.0），`index.html` 与 `js/*.js` 无 emoji 图标残留；新增 `window.yishiRefreshIcons()` / `window.yishiIcon()`，所有动态内容渲染后刷新图标。
+- 2026-12-06: 自检：全部 JS `node --check`、HTML 重复 ID/标签检查、`git diff --check`、`npm run check`（wrangler dry-run）通过；390x844 `hefesto_pagina` 截图页面高 1776、无横向溢出。截图环境仍缺中文字体，中文显示方框；桌面/移动截图偶发 Supabase CDN `ERR_CONNECTION_RESET`，属网络问题。
+- 2026-12-06: 客户端模拟数据已全部移除；未发现可明确识别的数据库占位假记录，故未写删除 SQL，避免误删真实用户数据。M7 的登录后真实交互（评论/好友/私信/评分/上传）需用户执行 SQL 后线上验证。
+- 2026-12-06: 用公开 anon key 只读探测线上 Supabase：`profiles` 新字段不存在，`game_ratings/comments/friendships/messages` 与 `games` 表均未创建（`games` 当前 404）。说明用户尚未执行 M6/M7 SQL；代码已加旧结构回退：资料查询改 `select('*')`，首页/视频/个人主页缺少 `cover_url/rating_*` 时回退旧列，首页缺 `games` 表时仍展示视频，发布视频/游戏缺封面列时自动重试不带封面，避免迁移前旧功能失效。新功能（评论/好友/私信/评分/封面/资料扩展）仍需执行 `supabase/m6.sql`。
+- 2026-12-06: 本轮最终自检通过：`node --check` 全部 JS、`git diff --check`、`npm run check`；390x844 截图标题正常、页面高 1776。待用户执行 SQL 后再做登录态联调。

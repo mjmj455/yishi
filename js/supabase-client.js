@@ -29,7 +29,7 @@
     if (!client || !user) return null;
     const { data, error } = await client
       .from('profiles')
-      .select('id, nickname, is_admin, created_at')
+      .select('*')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -46,7 +46,7 @@
       const { data, error } = await client
         .from('profiles')
         .upsert(payload, { onConflict: 'id' })
-        .select('id, nickname, is_admin, created_at')
+        .select('*')
         .single();
       if (error) throw error;
       return data;
@@ -57,7 +57,7 @@
         .from('profiles')
         .update({ nickname: preferredNickname })
         .eq('id', user.id)
-        .select('id, nickname, is_admin, created_at')
+        .select('*')
         .single();
       if (!error && data) profile = data;
     }

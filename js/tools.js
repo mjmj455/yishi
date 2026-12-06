@@ -105,7 +105,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const icon = document.createElement('span');
       icon.className = 'tool-link-icon';
       icon.setAttribute('aria-hidden', 'true');
-      icon.textContent = '🔗';
+      icon.innerHTML = '<i data-lucide="link"></i>';
 
       const body = document.createElement('span');
       body.className = 'tool-link-body';
@@ -119,7 +119,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const arrow = document.createElement('span');
       arrow.className = 'tool-link-arrow';
       arrow.setAttribute('aria-hidden', 'true');
-      arrow.textContent = '↗';
+      arrow.innerHTML = '<i data-lucide="arrow-up-right"></i>';
 
       link.appendChild(icon);
       link.appendChild(body);
@@ -130,6 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!linksEl.children.length) {
       linksEl.appendChild(emptyBox('官方链接库里的地址格式不正确，请管理员在后续后台修正。'));
     }
+    if (typeof window.yishiRefreshIcons === 'function') window.yishiRefreshIcons();
   }
 
   async function loadLinks() {

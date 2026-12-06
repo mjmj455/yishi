@@ -1,28 +1,9 @@
 (() => {
   'use strict';
 
-  const MOCK_VIDEOS = [
-    { id: 'v01', title: '周末在家做一锅番茄牛腩，汤汁拌饭太香了', category: '美食', author: '小满的厨房', plays: '12.8万', playsValue: 128000, duration: '06:42', emoji: '🍅', tone: 'tone-1', ratio: 'ratio-4-3', desc: '牛腩先煎后炖，番茄分两次下锅，汤汁浓郁又不腻。' },
-    { id: 'v02', title: '云南洱海边的清晨，风把云吹成了海', category: '旅游', author: '阿岚在路上', plays: '8.6万', playsValue: 86000, duration: '04:18', emoji: '🌄', tone: 'tone-2', ratio: 'ratio-16-9', desc: '沿着洱海骑一段慢行线，记录日出前后的光影变化。' },
-    { id: 'v03', title: '三分钟看懂经典电影里的构图小心机', category: '影视', author: '拉片室', plays: '15.2万', playsValue: 152000, duration: '03:56', emoji: '🎬', tone: 'tone-3', ratio: 'ratio-3-4', desc: '对称、留白、前景遮挡，好画面为什么一眼就能抓住人。' },
-    { id: 'v04', title: '用旧手机做一台复古音乐播放器', category: '音乐', author: '耳朵实验室', plays: '6.4万', playsValue: 64000, duration: '05:12', emoji: '🎧', tone: 'tone-4', ratio: 'ratio-1-1', desc: '闲置手机别吃灰，装个本地播放器，再配一副旧耳机。' },
-    { id: 'v05', title: '手机相册太乱？试试这套自动整理方法', category: '科技', author: '效率小站', plays: '9.1万', playsValue: 91000, duration: '07:30', emoji: '💻', tone: 'tone-5', ratio: 'ratio-16-9', desc: '按人物、地点和截图自动归类，找照片不用再翻半天。' },
-    { id: 'v06', title: '猫咪第一次看到雪，反应也太可爱了', category: '搞笑', author: '团子观察日记', plays: '23.5万', playsValue: 235000, duration: '01:12', emoji: '🐱', tone: 'tone-6', ratio: 'ratio-4-3', desc: '从警惕到试探，再到一头扎进雪堆，全程高能。' },
-    { id: 'v07', title: '小阳台也能种菜：新手从这三盆开始', category: '生活', author: '阳台农夫', plays: '4.7万', playsValue: 47000, duration: '08:05', emoji: '🌿', tone: 'tone-2', ratio: 'ratio-3-4', desc: '光照、浇水和土的选择，新手最容易忽略的几个细节。' },
-    { id: 'v08', title: '十分钟早餐：一周不重样的快手三明治', category: '美食', author: '早安食堂', plays: '7.3万', playsValue: 73000, duration: '03:21', emoji: '🥪', tone: 'tone-3', ratio: 'ratio-1-1', desc: '提前备好食材，早上十分钟就能带走一份热乎早餐。' },
-    { id: 'v09', title: '城市骑行路线：沿着河岸骑到日落', category: '旅游', author: '慢骑地图', plays: '5.9万', playsValue: 59000, duration: '06:08', emoji: '🚲', tone: 'tone-4', ratio: 'ratio-16-9', desc: '避开主干道，串联三个公园和一处旧码头，风景很松弛。' },
-    { id: 'v10', title: '老电影里的夏天，为什么总让人怀念', category: '影视', author: '胶片时光', plays: '11.6万', playsValue: 116000, duration: '02:45', emoji: '🎞️', tone: 'tone-5', ratio: 'ratio-3-4', desc: '从蝉鸣、风扇到午后的长镜头，夏天在电影里有了形状。' },
-    { id: 'v11', title: '零基础尤克里里：第一首弹唱只要四个和弦', category: '音乐', author: '周末琴房', plays: '3.8万', playsValue: 38000, duration: '09:14', emoji: '🎹', tone: 'tone-6', ratio: 'ratio-4-3', desc: '不用背复杂乐理，先学会四个和弦，就能弹很多歌。' },
-    { id: 'v12', title: 'AI 修图实测：老照片修复能到什么程度', category: '科技', author: '像素研究所', plays: '18.9万', playsValue: 189000, duration: '05:40', emoji: '📷', tone: 'tone-1', ratio: 'ratio-16-9', desc: '用同一张老照片测试几款工具，看看细节和自然度。' },
-    { id: 'v13', title: '爸爸带娃翻车现场，妈妈看完笑出声', category: '搞笑', author: '一家三口', plays: '26.1万', playsValue: 261000, duration: '02:08', emoji: '😂', tone: 'tone-2', ratio: 'ratio-3-4', desc: '十分钟的父女独处，最后以一身面粉收场。' },
-    { id: 'v14', title: '一周收纳计划：从玄关到衣柜的减法', category: '生活', author: '住得舒服', plays: '6.8万', playsValue: 68000, duration: '07:22', emoji: '🧺', tone: 'tone-3', ratio: 'ratio-4-3', desc: '每天只整理一个角落，周末家里就清爽了很多。' },
-    { id: 'v15', title: '冰镇柠檬茶：比例对了，比店里还好喝', category: '美食', author: '一杯夏天', plays: '9.9万', playsValue: 99000, duration: '02:36', emoji: '🧋', tone: 'tone-4', ratio: 'ratio-1-1', desc: '茶底、柠檬和糖浆的比例一次讲清，冰块要最后加。' },
-    { id: 'v16', title: '海边日落延时：等了两个小时的一分钟', category: '旅游', author: '追光者', plays: '14.3万', playsValue: 143000, duration: '01:58', emoji: '🌅', tone: 'tone-5', ratio: 'ratio-16-9', desc: '从金色到蓝调，完整记录海边日落的一分钟。' }
-  ];
-
   const ARTICLES = [
     {
-      id: 'a01', category: '防诈', emoji: '🛡️', tone: 'tone-1',
+      id: 'a01', category: '防诈', icon: 'shield-check', tone: 'tone-1',
       title: '接到“公检法”电话，先做这三件事',
       summary: '凡是让你转账到“安全账户”的，基本都是骗局。先挂断，再核实，最后报警。',
       body: [
@@ -32,7 +13,7 @@
       ]
     },
     {
-      id: 'a02', category: '急救', emoji: '🫁', tone: 'tone-2',
+      id: 'a02', category: '急救', icon: 'heart-pulse', tone: 'tone-2',
       title: '异物卡喉：海姆立克法怎么用',
       summary: '看到有人突然说不出话、双手抓喉，先判断是否完全梗阻，再决定是否施救。',
       body: [
@@ -42,7 +23,7 @@
       ]
     },
     {
-      id: 'a03', category: '食品安全', emoji: '🧊', tone: 'tone-3',
+      id: 'a03', category: '食品安全', icon: 'refrigerator', tone: 'tone-3',
       title: '冰箱不是保险箱：这几种食物别久放',
       summary: '冷藏只能减缓细菌繁殖，不能无限期保鲜。熟食、切开的水果和剩菜要特别注意。',
       body: [
@@ -52,7 +33,7 @@
       ]
     },
     {
-      id: 'a04', category: '居家安全', emoji: '🛁', tone: 'tone-4',
+      id: 'a04', category: '居家安全', icon: 'bath', tone: 'tone-4',
       title: '家里有老人，浴室防滑这样做',
       summary: '浴室是老人跌倒的高发区域。防滑垫、扶手和照明，比事后补救更重要。',
       body: [
@@ -62,7 +43,7 @@
       ]
     },
     {
-      id: 'a05', category: '出行安全', emoji: '🚲', tone: 'tone-5',
+      id: 'a05', category: '出行安全', icon: 'bike', tone: 'tone-5',
       title: '夜间骑车，前后灯比反光条更重要',
       summary: '被看见，才是夜间骑行安全的第一步。灯光、头盔和路线选择缺一不可。',
       body: [
@@ -72,7 +53,7 @@
       ]
     },
     {
-      id: 'a06', category: '网络隐私', emoji: '🔐', tone: 'tone-6',
+      id: 'a06', category: '网络隐私', icon: 'lock-keyhole', tone: 'tone-6',
       title: '晒照片前，先关掉这几个定位信息',
       summary: '照片原图可能带着拍摄地点和时间。分享到公开平台前，最好先处理一下。',
       body: [
@@ -83,34 +64,21 @@
     }
   ];
 
-  const MOCK_GAMES = [
-    { id: 'g01', name: '反诈大冒险', category: '益智', heat: 9820, emoji: '🛡️', desc: '识别常见骗局，守住自己的钱袋子' },
-    { id: 'g02', name: '汉字消消乐', category: '休闲', heat: 8640, emoji: '🀄', desc: '在方块里找汉字，轻松又解压' },
-    { id: 'g03', name: '太空小矿工', category: '动作', heat: 7420, emoji: '🚀', desc: '躲避陨石，收集资源升级飞船' },
-    { id: 'g04', name: '小镇面包房', category: '模拟', heat: 6930, emoji: '🥐', desc: '经营一家温暖的小镇面包店' },
-    { id: 'g05', name: '安全知识小课堂', category: '教育', heat: 6180, emoji: '🧠', desc: '用情景题学习居家与出行安全' },
-    { id: 'g06', name: '森林拼图', category: '益智', heat: 5520, emoji: '🧩', desc: '把散落的森林风景拼回完整画面' },
-    { id: 'g07', name: '地铁跑酷练习', category: '动作', heat: 4870, emoji: '🏃', desc: '在无尽轨道上练习反应和节奏' },
-    { id: 'g08', name: '猫咪咖啡馆', category: '模拟', heat: 4210, emoji: '🐈', desc: '布置咖啡馆，招待不同的猫咪客人' },
-    { id: 'g09', name: '成语接龙', category: '教育', heat: 3660, emoji: '📚', desc: '和朋友轮流接成语，边玩边积累' },
-    { id: 'g10', name: '节奏方块', category: '休闲', heat: 3120, emoji: '🎵', desc: '跟着节拍点击方块，挑战手速' }
-  ];
-
-  const CATEGORY_EMOJI = {
-    生活: '🏡', 美食: '🍜', 旅游: '🌄', 影视: '🎬', 音乐: '🎧',
-    科技: '💻', 搞笑: '😂', 学习: '📚', 益智: '🧩', 休闲: '🎮',
-    动作: '🚀', 模拟: '🏙️', 教育: '🧠', 其他: '🎮'
-  };
-
-  const TONES = ['tone-1', 'tone-2', 'tone-3', 'tone-4', 'tone-5', 'tone-6'];
   const STATE_LABELS = { pending: '待审核', approved: '已通过', rejected: '已驳回' };
+  const CAT_ICON = {
+    elder: 'sprout', kid: 'baby', adult: 'shield-check', 生活: 'house', 美食: 'utensils',
+    旅游: 'plane', 影视: 'clapperboard', 音乐: 'music', 科技: 'cpu', 搞笑: 'smile',
+    学习: 'book-open', 游戏: 'gamepad-2', 其他: 'shapes'
+  };
 
   const state = {
     channel: 'all',
     query: '',
     authUser: null,
     authProfile: null,
-    realGames: []
+    videos: [],
+    games: [],
+    profiles: new Map()
   };
 
   let dom = {};
@@ -134,15 +102,12 @@
       studySearch: document.getElementById('study-search'),
       globalBanner: document.getElementById('global-banner'),
       publishSheet: document.getElementById('publish-sheet'),
-      demoModal: document.getElementById('demo-video-modal'),
-      demoTitle: document.getElementById('demo-video-title'),
-      demoPortada: document.getElementById('demo-portada'),
-      demoDesc: document.getElementById('demo-video-desc'),
       gameModal: document.getElementById('game-upload-modal'),
       gameForm: document.getElementById('game-upload-form'),
       gameName: document.getElementById('game-name'),
       gameCategory: document.getElementById('game-category'),
       gameIntro: document.getElementById('game-intro'),
+      gameCover: document.getElementById('game-cover'),
       gameUrl: document.getElementById('game-url'),
       gameFeedback: document.getElementById('game-upload-feedback'),
       gameSubmit: document.getElementById('game-upload-submit'),
@@ -158,11 +123,10 @@
     };
 
     if (!dom.recommended) return;
-
     bindEvents();
     renderAll();
     refreshAuth();
-    loadGameRanking();
+    loadHomeData();
   }
 
   function bindEvents() {
@@ -178,16 +142,7 @@
     }
 
     const uploadBtn = document.getElementById('open-upload-btn');
-    if (uploadBtn) {
-      uploadBtn.addEventListener('click', () => {
-        closePublishSheet();
-        if (!window.yishiApi || !window.yishiApi.client) {
-          showGlobal('Supabase 未连接，暂时无法发布视频。请检查网络后刷新页面。');
-        } else if (!state.authUser) {
-          showGlobal('发布视频需要先登录，请先在「我的」完成登录。');
-        }
-      });
-    }
+    if (uploadBtn) uploadBtn.addEventListener('click', closePublishSheet);
 
     if (dom.publishSheet) {
       dom.publishSheet.querySelectorAll('[data-close-publish]').forEach((btn) => {
@@ -247,10 +202,19 @@
     return node;
   }
 
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function safeUrl(value) {
+    const url = String(value || '').trim();
+    return /^https?:\/\/\S+/i.test(url) ? url : '';
+  }
+
   function goTab(tab) {
-    if (window.yishiApp && typeof window.yishiApp.switchTab === 'function') {
-      window.yishiApp.switchTab(tab);
-    }
+    if (window.yishiApp && typeof window.yishiApp.switchTab === 'function') window.yishiApp.switchTab(tab);
   }
 
   function showGlobal(text, type) {
@@ -279,6 +243,10 @@
     box.className = `feedback ${type || 'error'}`;
   }
 
+  function refreshIcons() {
+    if (typeof window.yishiRefreshIcons === 'function') window.yishiRefreshIcons();
+  }
+
   function openPublishSheet() {
     if (!dom.publishSheet) return;
     dom.publishSheet.hidden = false;
@@ -289,15 +257,6 @@
     if (!dom.publishSheet) return;
     dom.publishSheet.hidden = true;
     document.body.classList.remove('sheet-abierto');
-  }
-
-  function openDemo(video) {
-    if (!dom.demoModal) return;
-    dom.demoTitle.textContent = video.title;
-    dom.demoPortada.className = `demo-portada ${video.tone || TONES[0]}`;
-    dom.demoPortada.textContent = video.emoji || CATEGORY_EMOJI[video.category] || '🎬';
-    dom.demoDesc.textContent = `${video.category} · @${video.author} · ${video.plays}播放 · ${video.duration}\n${video.desc || ''}`;
-    dom.demoModal.hidden = false;
   }
 
   function closeAnyModal(id) {
@@ -375,11 +334,140 @@
     return String(text || '').toLowerCase().includes(state.query.toLowerCase());
   }
 
-  function filteredVideos() {
-    return MOCK_VIDEOS.filter((v) => {
-      if (state.channel !== 'all' && v.category !== state.channel) return false;
-      return matches(`${v.title} ${v.category} ${v.author} ${v.desc}`);
-    });
+  function authorProfile(id) {
+    return state.profiles.get(id) || { id, nickname: '用户' };
+  }
+
+  function authorName(id) {
+    return authorProfile(id).nickname || '用户';
+  }
+
+  function avatarMarkup(profile, cls) {
+    const p = profile || {};
+    const url = safeUrl(p.avatar_url);
+    return `<span class="avatar ${cls || ''}">${url
+      ? `<img src="${esc(url)}" alt="" loading="lazy">`
+      : esc((p.nickname || '益').slice(0, 1))}</span>`;
+  }
+
+  async function loadProfiles(ids) {
+    const api = window.yishiApi;
+    if (!api || !api.client) return;
+    const list = Array.from(new Set((ids || []).filter(Boolean)));
+    if (!list.length) return;
+    const { data, error } = await api.client
+      .from('profiles')
+      .select('*')
+      .in('id', list);
+    if (error) throw error;
+    (data || []).forEach((p) => state.profiles.set(p.id, p));
+  }
+
+  async function fetchHomeVideos() {
+    const api = window.yishiApi;
+    const base = () => api.client.from('videos')
+      .select('id, user_id, title, category, intro, cover_url, plays, likes, created_at')
+      .eq('status', 'approved').order('created_at', { ascending: false }).limit(80);
+    let res = await base();
+    if (res.error && /cover_url|column .* does not exist|42703/i.test(res.error.message || '')) {
+      res = await api.client.from('videos')
+        .select('id, user_id, title, category, intro, plays, likes, created_at')
+        .eq('status', 'approved').order('created_at', { ascending: false }).limit(80);
+      if (!res.error && res.data) res.data.forEach((v) => { v.cover_url = null; });
+    }
+    return res;
+  }
+
+  async function fetchHomeGames() {
+    const api = window.yishiApi;
+    let res = await api.client.from('games')
+      .select('id, user_id, name, category, intro, game_url, cover_url, heat, rating_avg, rating_count, created_at')
+      .eq('status', 'approved').order('heat', { ascending: false }).limit(80);
+    if (res.error && /cover_url|rating_avg|rating_count|column .* does not exist|42703/i.test(res.error.message || '')) {
+      res = await api.client.from('games')
+        .select('id, user_id, name, category, intro, game_url, heat, created_at')
+        .eq('status', 'approved').order('heat', { ascending: false }).limit(80);
+      if (!res.error && res.data) {
+        res.data.forEach((g) => { g.cover_url = null; g.rating_avg = 0; g.rating_count = 0; });
+      }
+    }
+    return res;
+  }
+
+  async function loadHomeData() {
+    const api = window.yishiApi;
+    if (!api || !api.client) {
+      renderAll();
+      return;
+    }
+    try {
+      const [videosRes, gamesRes] = await Promise.all([fetchHomeVideos(), fetchHomeGames()]);
+      state.videos = videosRes.error ? [] : (videosRes.data || []);
+      state.games = gamesRes.error ? [] : (gamesRes.data || []);
+      if (videosRes.error && gamesRes.error) {
+        console.warn('首页内容加载失败：', humanize(videosRes.error.message ? videosRes.error : gamesRes.error));
+      }
+      await loadProfiles([
+        ...state.videos.map((v) => v.user_id),
+        ...state.games.map((g) => g.user_id)
+      ]);
+    } catch (err) {
+      console.warn('首页内容加载失败：', humanize(err));
+      state.videos = [];
+      state.games = [];
+    }
+    renderAll();
+  }
+
+  function filteredItems() {
+    const videos = state.videos.filter((v) => matches(`${v.title} ${v.category} ${authorName(v.user_id)} ${v.intro || ''}`));
+    const games = state.games.filter((g) => matches(`${g.name} ${g.category} ${authorName(g.user_id)} ${g.intro || ''}`));
+    if (state.channel === '游戏') return games.map((g) => ({ type: 'game', item: g }));
+    if (state.channel !== 'all') {
+      return videos.filter((v) => v.category === state.channel).map((v) => ({ type: 'video', item: v }));
+    }
+    const mixed = [];
+    const max = Math.max(videos.length, games.length);
+    for (let i = 0; i < max; i += 1) {
+      if (videos[i]) mixed.push({ type: 'video', item: videos[i] });
+      if (games[i]) mixed.push({ type: 'game', item: games[i] });
+    }
+    return mixed;
+  }
+
+  function coverMarkup(url, icon) {
+    const safe = safeUrl(url);
+    return `<div class="feed-cover">${safe
+      ? `<img src="${esc(safe)}" alt="" loading="lazy">`
+      : `<span class="cover-placeholder"><i data-lucide="${icon || 'image'}"></i></span>`}</div>`;
+  }
+
+  function videoCard(v) {
+    const p = authorProfile(v.user_id);
+    return `<article class="feed-card" data-open-video="${esc(v.id)}" tabindex="0" role="button" aria-label="观看${esc(v.title)}">
+      ${coverMarkup(v.cover_url, CAT_ICON[v.category] || 'clapperboard')}
+      <div class="feed-body">
+        <h3 class="feed-title">${esc(v.title || '未命名视频')}</h3>
+        <div class="feed-meta">
+          <button type="button" class="author-chip" data-open-user="${esc(v.user_id)}">${avatarMarkup(p, 'avatar-xs')}<span>${esc(p.nickname || '用户')}</span></button>
+          <span>${Number(v.plays) || 0} 播放</span>
+        </div>
+      </div>
+    </article>`;
+  }
+
+  function gameCard(g) {
+    const p = authorProfile(g.user_id);
+    return `<article class="feed-card" data-open-game="${esc(g.id)}" tabindex="0" role="button" aria-label="查看游戏${esc(g.name)}">
+      ${coverMarkup(g.cover_url, 'gamepad-2')}
+      <div class="feed-body">
+        <h3 class="feed-title">${esc(g.name || '未命名游戏')}</h3>
+        <div class="feed-meta">
+          <button type="button" class="author-chip" data-open-user="${esc(g.user_id)}">${avatarMarkup(p, 'avatar-xs')}<span>${esc(p.nickname || '用户')}</span></button>
+          <span class="game-score"><i data-lucide="star"></i> ${Number(g.rating_avg || 0).toFixed(1)}</span>
+        </div>
+      </div>
+    </article>`;
   }
 
   function renderAll() {
@@ -390,88 +478,51 @@
   }
 
   function renderRecommended() {
-    const list = filteredVideos();
+    const list = filteredItems();
     dom.recommended.innerHTML = '';
     dom.recoEmpty.hidden = list.length > 0;
+    dom.recoEmpty.textContent = '暂无内容';
 
     if (state.query) {
       dom.recoTitle.textContent = '搜索结果';
-      dom.recoSub.textContent = `“${state.query}” · ${list.length} 条视频`;
+      dom.recoSub.textContent = `“${state.query}” · ${list.length} 条内容`;
     } else if (state.channel !== 'all') {
       dom.recoTitle.textContent = state.channel;
-      dom.recoSub.textContent = `共 ${list.length} 条示例视频`;
+      dom.recoSub.textContent = `共 ${list.length} 条内容`;
     } else {
       dom.recoTitle.textContent = '推荐';
-      dom.recoSub.textContent = '为你挑选的示例视频';
+      dom.recoSub.textContent = '真实发布的视频与游戏';
     }
 
-    const frag = document.createDocumentFragment();
-    list.forEach((video) => {
-      const card = el('article', 'video-card-mock tarjeta');
-      card.tabIndex = 0;
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `查看示例视频：${video.title}`);
-
-      const cover = el('div', `video-cover ${video.tone} ${video.ratio}`);
-      cover.appendChild(el('span', 'video-cover-emoji', video.emoji || '🎬'));
-      cover.appendChild(el('span', 'video-duration', video.duration));
-      cover.appendChild(el('span', 'video-play', '▶'));
-
-      const body = el('div', 'video-card-body');
-      body.appendChild(el('h3', 'video-card-title', video.title));
-
-      const meta = el('div', 'video-card-meta');
-      meta.appendChild(el('span', null, `@${video.author}`));
-      meta.appendChild(el('span', null, `${video.plays}播放`));
-      body.appendChild(meta);
-
-      card.appendChild(cover);
-      card.appendChild(body);
-      card.addEventListener('click', () => openDemo(video));
+    dom.recommended.innerHTML = list.map((entry) => entry.type === 'game' ? gameCard(entry.item) : videoCard(entry.item)).join('');
+    dom.recommended.querySelectorAll('.feed-card').forEach((card) => {
       card.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          openDemo(video);
-        }
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        e.preventDefault();
+        card.click();
       });
-      frag.appendChild(card);
     });
-    dom.recommended.appendChild(frag);
+    refreshIcons();
   }
 
   function renderHotVideos() {
     if (!dom.hotVideos) return;
-    const top = MOCK_VIDEOS.slice()
-      .sort((a, b) => b.playsValue - a.playsValue)
-      .slice(0, 10)
-      .filter((v) => matches(`${v.title} ${v.category} ${v.author}`));
-
+    const top = state.videos.slice()
+      .sort((a, b) => (Number(b.plays) || 0) - (Number(a.plays) || 0))
+      .slice(0, 10);
     dom.hotVideos.innerHTML = '';
     if (!top.length) {
-      dom.hotVideos.appendChild(el('div', 'empty-box', '没有匹配的热门视频。'));
+      dom.hotVideos.innerHTML = '<div class="empty-box">暂无视频</div>';
       return;
     }
-
-    const frag = document.createDocumentFragment();
-    top.forEach((video, index) => {
-      const row = el('button', 'ranking-item');
-      row.type = 'button';
-      row.appendChild(el('span', 'ranking-num', String(index + 1)));
-      row.appendChild(el('span', `ranking-cover ${video.tone}`, video.emoji || '🎬'));
-
-      const body = el('span', 'ranking-body');
-      body.appendChild(el('strong', 'ranking-title', video.title));
-      body.appendChild(el('span', 'nota', `${video.category} · @${video.author} · ${video.plays}播放`));
-      row.appendChild(body);
-      row.appendChild(el('span', 'ranking-duration', video.duration));
-      row.addEventListener('click', () => openDemo(video));
-      frag.appendChild(row);
-    });
-    dom.hotVideos.appendChild(frag);
-  }
-
-  function gameEmoji(game) {
-    return game.emoji || CATEGORY_EMOJI[game.category] || '🎮';
+    dom.hotVideos.innerHTML = top.map((video, index) => `
+      <button type="button" class="ranking-item" data-open-video="${esc(video.id)}">
+        <span class="ranking-num">${index + 1}</span>
+        ${coverMarkup(video.cover_url, CAT_ICON[video.category] || 'clapperboard').replace('feed-cover', 'ranking-cover')}
+        <span class="ranking-body"><strong class="ranking-title">${esc(video.title || '未命名视频')}</strong><span class="nota">${esc(video.category || '其他')} · ${esc(authorName(video.user_id))} · ${Number(video.plays) || 0} 播放</span></span>
+        <span class="ranking-duration">${esc(video.category || '')}</span>
+      </button>`).join('');
+    refreshIcons();
   }
 
   function formatHeat(value) {
@@ -482,41 +533,21 @@
 
   function renderGames() {
     if (!dom.hotGames) return;
-    const source = state.realGames.length ? state.realGames : MOCK_GAMES;
-    const usingMock = !state.realGames.length;
-    const list = source.filter((g) => matches(`${g.name} ${g.category} ${g.desc || g.intro || ''}`));
-
-    if (dom.gamesNota) {
-      dom.gamesNota.textContent = usingMock ? '按热度 · 示例数据' : '按热度 · 社区投稿';
-    }
-
+    const top = state.games.slice().sort((a, b) => (Number(b.heat) || 0) - (Number(a.heat) || 0)).slice(0, 10);
+    if (dom.gamesNota) dom.gamesNota.textContent = '按热度 · 真实内容';
     dom.hotGames.innerHTML = '';
-    if (!list.length) {
-      dom.hotGames.appendChild(el('div', 'empty-box', '没有匹配的游戏。'));
+    if (!top.length) {
+      dom.hotGames.innerHTML = '<div class="empty-box">暂无数据</div>';
       return;
     }
-
-    const frag = document.createDocumentFragment();
-    list.slice(0, 10).forEach((game, index) => {
-      const hasUrl = /^https?:\/\//i.test(String(game.game_url || ''));
-      const row = hasUrl ? el('a', 'ranking-item') : el('div', 'ranking-item');
-      if (hasUrl) {
-        row.href = game.game_url;
-        row.target = '_blank';
-        row.rel = 'noopener noreferrer';
-      }
-
-      row.appendChild(el('span', 'ranking-num', String(index + 1)));
-      row.appendChild(el('span', `ranking-cover ${game.tone || TONES[index % TONES.length]}`, gameEmoji(game)));
-
-      const body = el('span', 'ranking-body');
-      body.appendChild(el('strong', 'ranking-title', game.name || '未命名游戏'));
-      body.appendChild(el('span', 'nota', `${game.category || '其他'} · ${game.desc || game.intro || (usingMock ? '示例游戏' : '社区投稿')}`));
-      row.appendChild(body);
-      row.appendChild(el('span', 'ranking-heat', `🔥 ${formatHeat(game.heat)}`));
-      frag.appendChild(row);
-    });
-    dom.hotGames.appendChild(frag);
+    dom.hotGames.innerHTML = top.map((game, index) => `
+      <button type="button" class="ranking-item" data-open-game="${esc(game.id)}">
+        <span class="ranking-num">${index + 1}</span>
+        ${coverMarkup(game.cover_url, 'gamepad-2').replace('feed-cover', 'ranking-cover')}
+        <span class="ranking-body"><strong class="ranking-title">${esc(game.name || '未命名游戏')}</strong><span class="nota">${esc(game.category || '其他')} · ${esc(authorName(game.user_id))} · ${Number(game.rating_avg || 0).toFixed(1)} 分</span></span>
+        <span class="ranking-heat">${formatHeat(game.heat)} 热度</span>
+      </button>`).join('');
+    refreshIcons();
   }
 
   function renderArticles() {
@@ -529,7 +560,9 @@
     list.forEach((article) => {
       const card = el('article', 'article-card tarjeta');
       const head = el('div', 'article-head');
-      head.appendChild(el('div', `article-icon ${article.tone}`, article.emoji));
+      const icon = el('div', `article-icon ${article.tone}`);
+      icon.innerHTML = `<i data-lucide="${article.icon}"></i>`;
+      head.appendChild(icon);
 
       const copy = el('div', 'article-copy');
       copy.appendChild(el('span', 'chip-meta', article.category));
@@ -559,6 +592,7 @@
       frag.appendChild(card);
     });
     dom.articles.appendChild(frag);
+    refreshIcons();
   }
 
   async function refreshAuth() {
@@ -571,11 +605,7 @@
       const { data } = await api.client.auth.getSession();
       state.authUser = data && data.session ? data.session.user : null;
       if (state.authUser && typeof api.fetchProfile === 'function') {
-        try {
-          state.authProfile = await api.fetchProfile(state.authUser);
-        } catch (_) {
-          state.authProfile = null;
-        }
+        try { state.authProfile = await api.fetchProfile(state.authUser); } catch (_) { state.authProfile = null; }
       } else {
         state.authProfile = null;
       }
@@ -608,63 +638,36 @@
       return;
     }
     dom.myGamesCard.hidden = false;
-    dom.myGamesEl.innerHTML = '';
-
+    dom.myGamesEl.innerHTML = '<p class="nota">正在加载我的游戏…</p>';
     const api = window.yishiApi;
     if (!api || !api.client) {
-      dom.myGamesEl.appendChild(el('div', 'empty-box', 'Supabase 未连接，暂时无法读取你的游戏投稿。'));
+      dom.myGamesEl.innerHTML = '<div class="empty-box">Supabase 未连接，暂时无法读取你的游戏投稿。</div>';
       return;
     }
-
-    dom.myGamesEl.appendChild(el('p', 'nota', '正在加载我的游戏…'));
     try {
       const { data, error } = await api.client
         .from('games')
-        .select('id, name, category, intro, game_url, status, created_at')
+        .select('*')
         .eq('user_id', state.authUser.id)
         .order('created_at', { ascending: false })
         .limit(20);
       if (error) throw error;
-
-      dom.myGamesEl.innerHTML = '';
       if (!data || !data.length) {
-        dom.myGamesEl.appendChild(el('div', 'empty-box', '还没有发布过游戏。点击上方「发布游戏」提交第一个吧。'));
+        dom.myGamesEl.innerHTML = '<div class="empty-box">还没有发布过游戏。点击上方「发布游戏」提交第一个吧。</div>';
         return;
       }
-
-      const frag = document.createDocumentFragment();
-      data.forEach((game) => {
-        const row = el('div', 'submission-row');
-        const head = el('div', 'submission-head');
-        head.appendChild(el('span', 'submission-name', game.name || '未命名游戏'));
+      dom.myGamesEl.innerHTML = data.map((game) => {
         const st = STATE_LABELS[game.status] ? game.status : 'pending';
-        head.appendChild(el('span', `chip-meta estado-${st}`, STATE_LABELS[st] || st));
-        row.appendChild(head);
-        row.appendChild(el('p', 'nota', `${game.category || '其他'} · ${game.intro || '暂无简介'}`));
-        row.appendChild(el('p', 'nota', `提交于 ${formatDate(game.created_at)}`));
-
-        if (/^https?:\/\//i.test(String(game.game_url || ''))) {
-          const actions = el('div', 'submission-actions');
-          const link = el('a', 'boton-次', '打开游戏链接');
-          link.href = game.game_url;
-          link.target = '_blank';
-          link.rel = 'noopener noreferrer';
-          actions.appendChild(link);
-          row.appendChild(actions);
-        }
-        frag.appendChild(row);
-      });
-      dom.myGamesEl.appendChild(frag);
+        const link = /^https?:\/\//i.test(String(game.game_url || ''))
+          ? `<a class="boton-次" href="${esc(safeUrl(game.game_url))}" target="_blank" rel="noopener noreferrer">打开游戏链接</a>` : '';
+        return `<div class="submission-row"><div class="submission-head"><span class="submission-name">${esc(game.name || '未命名游戏')}</span><span class="chip-meta estado-${st}">${esc(STATE_LABELS[st] || st)}</span></div>
+          <p class="nota">${esc(game.category || '其他')} · ${esc(game.intro || '暂无简介')}</p>
+          <p class="nota">提交于 ${esc(formatDate(game.created_at))}</p>
+          <div class="submission-actions">${link}<button type="button" class="boton-次" data-open-game="${esc(game.id)}">查看详情</button></div></div>`;
+      }).join('');
+      refreshIcons();
     } catch (err) {
-      dom.myGamesEl.innerHTML = '';
-      const raw = String(err && err.message ? err.message : err);
-      if (/relation .* does not exist|schema cache/i.test(raw)) {
-        dom.myGamesEl.appendChild(el('div', 'empty-box', '游戏表还没创建，请在 Supabase SQL Editor 运行 supabase/m6.sql。'));
-      } else if (/permission denied|row-level security|policy/i.test(raw)) {
-        dom.myGamesEl.appendChild(el('div', 'empty-box', '游戏表缺少读取权限，请运行 supabase/m6.sql 里的 games 授权 SQL。'));
-      } else {
-        dom.myGamesEl.appendChild(el('div', 'empty-box', `读取我的游戏失败：${humanize(err)}`));
-      }
+      dom.myGamesEl.innerHTML = '<div class="empty-box">读取我的游戏失败：' + esc(humanize(err)) + '</div>';
     }
   }
 
@@ -675,43 +678,29 @@
       return;
     }
     dom.adminGamesCard.hidden = false;
-    dom.adminGamesEl.innerHTML = '';
-
+    dom.adminGamesEl.innerHTML = '<p class="nota">正在加载待审核游戏…</p>';
     const api = window.yishiApi;
     if (!api || !api.client) {
-      dom.adminGamesEl.appendChild(el('div', 'empty-box', 'Supabase 未连接，暂时无法读取待审核游戏。'));
+      dom.adminGamesEl.innerHTML = '<div class="empty-box">Supabase 未连接，暂时无法读取待审核游戏。</div>';
       return;
     }
-
-    dom.adminGamesEl.appendChild(el('p', 'nota', '正在加载待审核游戏…'));
     try {
       const { data, error } = await api.client
         .from('games')
-        .select('id, name, category, intro, game_url, status, created_at')
+        .select('*')
         .eq('status', 'pending')
         .order('created_at', { ascending: true })
         .limit(20);
       if (error) throw error;
-
-      dom.adminGamesEl.innerHTML = '';
       if (!data || !data.length) {
-        dom.adminGamesEl.appendChild(el('div', 'empty-box', '暂无待审核游戏。'));
+        dom.adminGamesEl.innerHTML = '<div class="empty-box">暂无待审核游戏。</div>';
         return;
       }
-
-      const frag = document.createDocumentFragment();
-      data.forEach((game) => frag.appendChild(renderAdminGameRow(game)));
-      dom.adminGamesEl.appendChild(frag);
-    } catch (err) {
       dom.adminGamesEl.innerHTML = '';
-      const raw = String(err && err.message ? err.message : err);
-      if (/relation .* does not exist|schema cache/i.test(raw)) {
-        dom.adminGamesEl.appendChild(el('div', 'empty-box', '游戏表还没创建，请在 Supabase SQL Editor 运行 supabase/m6.sql。'));
-      } else if (/permission denied|row-level security|policy/i.test(raw)) {
-        dom.adminGamesEl.appendChild(el('div', 'empty-box', '待审核列表缺少管理员读取权限，请运行 supabase/m6.sql 里的 games 授权 SQL。'));
-      } else {
-        dom.adminGamesEl.appendChild(el('div', 'empty-box', `读取待审核游戏失败：${humanize(err)}`));
-      }
+      data.forEach((game) => dom.adminGamesEl.appendChild(renderAdminGameRow(game)));
+      refreshIcons();
+    } catch (err) {
+      dom.adminGamesEl.innerHTML = '<div class="empty-box">读取待审核游戏失败：' + esc(humanize(err)) + '</div>';
     }
   }
 
@@ -732,12 +721,13 @@
       link.rel = 'noopener noreferrer';
       actions.appendChild(link);
     }
-
-    const approve = el('button', 'boton-次', '✅ 通过');
+    const approve = el('button', 'boton-次');
     approve.type = 'button';
+    approve.innerHTML = '<i data-lucide="check"></i> 通过';
     approve.addEventListener('click', () => setGameStatus(game, 'approved', approve));
-    const reject = el('button', 'boton-危险', '⛔ 驳回');
+    const reject = el('button', 'boton-危险');
     reject.type = 'button';
+    reject.innerHTML = '<i data-lucide="ban"></i> 驳回';
     reject.addEventListener('click', () => setGameStatus(game, 'rejected', reject));
     actions.appendChild(approve);
     actions.appendChild(reject);
@@ -751,48 +741,15 @@
     if (button) button.disabled = true;
     showBox(dom.gameSectionFeedback, '', '');
     try {
-      const { error } = await api.client
-        .from('games')
-        .update({ status })
-        .eq('id', game.id);
+      const { error } = await api.client.from('games').update({ status }).eq('id', game.id);
       if (error) throw error;
-      showBox(
-        dom.gameSectionFeedback,
-        status === 'approved' ? `已通过「${game.name}」，它会出现在游戏排行里。` : `已驳回「${game.name}」。`,
-        'ok'
-      );
-      await Promise.all([loadAdminGames(), loadGameRanking()]);
+      showBox(dom.gameSectionFeedback, status === 'approved' ? `已通过「${game.name}」，它会出现在游戏排行里。` : `已驳回「${game.name}」。`, 'ok');
+      await Promise.all([loadAdminGames(), loadHomeData()]);
     } catch (err) {
       showBox(dom.gameSectionFeedback, `更新游戏状态失败：${humanize(err)}`, 'error');
     } finally {
       if (button) button.disabled = false;
     }
-  }
-
-  async function loadGameRanking() {
-    if (!dom.hotGames) return;
-    const api = window.yishiApi;
-    if (!api || !api.client) {
-      renderGames();
-      return;
-    }
-    try {
-      const { data, error } = await api.client
-        .from('games')
-        .select('id, name, category, intro, game_url, heat, status, created_at')
-        .eq('status', 'approved')
-        .order('heat', { ascending: false })
-        .limit(10);
-      if (error) throw error;
-      state.realGames = Array.isArray(data) ? data : [];
-    } catch (err) {
-      state.realGames = [];
-      const raw = String(err && err.message ? err.message : err);
-      if (!/relation .* does not exist|schema cache/i.test(raw)) {
-        console.warn('游戏榜加载失败：', humanize(err));
-      }
-    }
-    renderGames();
   }
 
   function humanize(err) {
@@ -803,11 +760,7 @@
 
   function formatDate(iso) {
     if (!iso) return '—';
-    try {
-      return new Date(iso).toLocaleDateString('zh-CN');
-    } catch (_) {
-      return String(iso).slice(0, 10);
-    }
+    try { return new Date(iso).toLocaleDateString('zh-CN'); } catch (_) { return String(iso).slice(0, 10); }
   }
 
   function openGameModal() {
@@ -820,6 +773,7 @@
     showBox(dom.gameFeedback, '', '');
     dom.gameForm.reset();
     dom.gameModal.hidden = false;
+    refreshIcons();
   }
 
   async function submitGame(e) {
@@ -837,6 +791,7 @@
     const name = dom.gameName.value.trim();
     const category = dom.gameCategory.value;
     const intro = dom.gameIntro.value.trim();
+    const coverUrl = dom.gameCover ? dom.gameCover.value.trim() : '';
     const gameUrl = dom.gameUrl.value.trim();
 
     if (!name) {
@@ -847,22 +802,49 @@
       showBox(dom.gameFeedback, '请填写以 http:// 或 https:// 开头的游戏链接。', 'error');
       return;
     }
+    if (coverUrl && !/^https?:\/\/\S+/i.test(coverUrl)) {
+      showBox(dom.gameFeedback, '封面地址需要以 http:// 或 https:// 开头。', 'error');
+      return;
+    }
 
     dom.gameSubmit.disabled = true;
     dom.gameSubmit.textContent = '正在提交…';
     showBox(dom.gameFeedback, '', '');
 
     try {
-      const { error } = await api.client
-        .from('games')
-        .insert({
-          user_id: state.authUser.id,
-          name,
-          category,
-          intro,
-          game_url: gameUrl,
-          status: 'pending'
-        });
+      if (!isAdmin()) {
+        const period = 14 * 24 * 60 * 60 * 1000;
+        const origin = Date.UTC(1970, 0, 5);
+        const since = new Date(origin + Math.floor((Date.now() - origin) / period) * period).toISOString();
+        const { count, error: cntErr } = await api.client
+          .from('games')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', state.authUser.id)
+          .gte('created_at', since);
+        if (cntErr) throw cntErr;
+        if ((count || 0) >= 1) {
+          showBox(dom.gameFeedback, '游戏发布次数已达上限，请下个周期再试', 'error');
+          dom.gameSubmit.disabled = false;
+          dom.gameSubmit.textContent = '提交并等待审核';
+          return;
+        }
+      }
+
+      const payload = {
+        user_id: state.authUser.id,
+        name,
+        category,
+        intro,
+        cover_url: coverUrl || null,
+        game_url: gameUrl,
+        status: 'pending'
+      };
+      let { error } = await api.client.from('games').insert(payload);
+      if (error && /cover_url|column .* does not exist|42703/i.test(error.message || '')) {
+        const fallback = { ...payload };
+        delete fallback.cover_url;
+        ({ error } = await api.client.from('games').insert(fallback));
+      }
       if (error) throw error;
 
       closeAnyModal('game-upload-modal');
@@ -872,7 +854,9 @@
       await Promise.all([loadMyGames(), isAdmin() ? loadAdminGames() : Promise.resolve()]);
     } catch (err) {
       const raw = String(err && err.message ? err.message : err);
-      if (/relation .* does not exist|schema cache/i.test(raw)) {
+      if (/游戏发布次数已达上限/.test(raw)) {
+        showBox(dom.gameFeedback, '游戏发布次数已达上限，请下个周期再试', 'error');
+      } else if (/relation .* does not exist|schema cache/i.test(raw)) {
         showBox(dom.gameFeedback, '游戏表还没创建，请在 Supabase SQL Editor 运行 supabase/m6.sql。', 'error');
       } else if (/permission denied|row-level security|policy/i.test(raw)) {
         showBox(dom.gameFeedback, '游戏表缺少写入权限，请运行 supabase/m6.sql 里的 games 授权 SQL。', 'error');

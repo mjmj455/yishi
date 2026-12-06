@@ -1,6 +1,6 @@
--- 益事完整数据库脚本（M1–M6）
+-- 益事完整数据库脚本（M1–M7）
 -- 在 Supabase SQL Editor 中以 postgres 角色执行；可重复运行。
--- 内容：用户资料、学习视频、收藏、举报、游戏投稿、绿色软件工具库与存储策略。
+-- 内容：用户资料、视频、评论、好友、私信、游戏评分、工具库、存储策略与发布限制。
 
 create extension if not exists pgcrypto;
 
@@ -348,3 +348,309 @@ begin
       ('中国疾病预防控制中心', 'https://www.chinacdc.cn/');
   end if;
 end $$;
+
+-- ============================================================
+-- M7：个人主页、评论、好友、私信、游戏评分与发布限制
+-- 可重复执行；不会删除真实用户数据。
+-- ============================================================
+
+-- 1) 个人资料扩展：公开可读，本人可改
+alter table public.profiles add column if not exists avatar_url text;
+alter table public.profiles add column if not exists cover_url text;
+alter table public.profiles add column if not exists bio text;
+alter table public.profiles add column if not exists gender text;
+alter table public.profiles add column if not exists region text;
+alter table public.profiles add column if not exists updated_at timestamptz not null default now();
+
+grant select on public.profiles to anon, authenticated;
+
+drop policy if exists "profiles_select_own" on public.profiles;
+drop policy if exists "profiles_select_all" on public.profiles;
+create policy "profiles_select_all" on public.profiles
+  for select to anon, authenticated
+  using (true);
+
+-- 2) 视频：封面、普通分类与发布限制
+alter table public.videos add column if not exists cover_url text;
+alter table public.videos drop constraint if exists videos_category_check;
+alter table public.videos add constraint videos_category_check
+  check (category in ('elder','kid','adult','生活','美食','旅游','影视','音乐','科技','搞笑','学习','游戏','其他'));
+create index if not exists videos_created_idx on public.videos (created_at desc);
+
+create or replace function public.enforce_video_publish_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  admin boolean := false;
+  cnt integer := 0;
+begin
+  select coalesce(p.is_admin, false) into admin from public.profiles p where p.id = new.user_id;
+  if coalesce(admin, false) then
+    return new;
+  end if;
+  select count(*) into cnt
+  from public.videos
+  where user_id = new.user_id
+    and created_at >= date_trunc('week', now());
+  if cnt >= 20 then
+    raise exception '本周发布次数已达上限，请下周再试' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists videos_publish_limit on public.videos;
+create trigger videos_publish_limit
+  before insert on public.videos
+  for each row execute function public.enforce_video_publish_limit();
+
+-- 3) 游戏：封面、评分与双周发布限制
+alter table public.games add column if not exists cover_url text;
+alter table public.games add column if not exists rating_avg numeric(3,2) not null default 0;
+alter table public.games add column if not exists rating_count integer not null default 0;
+alter table public.games alter column rating_avg set default 0;
+alter table public.games alter column rating_count set default 0;
+update public.games set rating_avg = 0 where rating_avg is null;
+update public.games set rating_count = 0 where rating_count is null;
+
+create or replace function public.enforce_game_publish_limit()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  admin boolean := false;
+  cnt integer := 0;
+begin
+  select coalesce(p.is_admin, false) into admin from public.profiles p where p.id = new.user_id;
+  if coalesce(admin, false) then
+    return new;
+  end if;
+  select count(*) into cnt
+  from public.games
+  where user_id = new.user_id
+    and created_at >= date_bin('14 days', now(), timestamptz '1970-01-05 00:00:00+00');
+  if cnt >= 1 then
+    raise exception '游戏发布次数已达上限，请下个周期再试' using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists games_publish_limit on public.games;
+create trigger games_publish_limit
+  before insert on public.games
+  for each row execute function public.enforce_game_publish_limit();
+
+-- 4) 游戏评分：每个用户每个游戏只能一次
+create table if not exists public.game_ratings (
+  id uuid primary key default gen_random_uuid(),
+  game_id uuid not null references public.games(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  stars smallint not null check (stars between 1 and 5),
+  content text,
+  created_at timestamptz not null default now(),
+  unique (game_id, user_id)
+);
+alter table public.game_ratings enable row level security;
+grant select on public.game_ratings to anon, authenticated;
+grant insert on public.game_ratings to authenticated;
+create index if not exists game_ratings_game_idx on public.game_ratings (game_id, created_at desc);
+
+drop policy if exists "game_ratings_select_all" on public.game_ratings;
+create policy "game_ratings_select_all" on public.game_ratings
+  for select to anon, authenticated using (true);
+
+drop policy if exists "game_ratings_insert_own" on public.game_ratings;
+create policy "game_ratings_insert_own" on public.game_ratings
+  for insert to authenticated with check (auth.uid() = user_id);
+
+create or replace function public.refresh_game_rating_summary()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  gid uuid;
+begin
+  if tg_op = 'DELETE' then
+    gid := old.game_id;
+  else
+    gid := new.game_id;
+  end if;
+  update public.games g
+  set rating_avg = coalesce((select round(avg(r.stars)::numeric, 2) from public.game_ratings r where r.game_id = gid), 0),
+      rating_count = coalesce((select count(*) from public.game_ratings r where r.game_id = gid), 0)
+  where g.id = gid;
+  if tg_op = 'DELETE' then
+    return old;
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists game_ratings_refresh on public.game_ratings;
+create trigger game_ratings_refresh
+  after insert or update or delete on public.game_ratings
+  for each row execute function public.refresh_game_rating_summary();
+
+-- 5) 评论：视频与游戏共用
+create table if not exists public.comments (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  target_type text not null check (target_type in ('video','game')),
+  target_id uuid not null,
+  content text not null check (char_length(content) between 1 and 500),
+  created_at timestamptz not null default now()
+);
+alter table public.comments enable row level security;
+grant select on public.comments to anon, authenticated;
+grant insert, delete on public.comments to authenticated;
+create index if not exists comments_target_idx on public.comments (target_type, target_id, created_at desc);
+
+drop policy if exists "comments_select_all" on public.comments;
+create policy "comments_select_all" on public.comments
+  for select to anon, authenticated using (true);
+
+drop policy if exists "comments_insert_own" on public.comments;
+create policy "comments_insert_own" on public.comments
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists "comments_delete_own_or_admin" on public.comments;
+create policy "comments_delete_own_or_admin" on public.comments
+  for delete to authenticated
+  using (
+    auth.uid() = user_id
+    or exists (select 1 from public.profiles p where p.id = auth.uid() and p.is_admin)
+  );
+
+-- 6) 好友关系
+create table if not exists public.friendships (
+  id uuid primary key default gen_random_uuid(),
+  requester uuid not null references auth.users(id) on delete cascade,
+  addressee uuid not null references auth.users(id) on delete cascade,
+  status text not null default 'pending' check (status in ('pending','accepted','rejected')),
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (requester <> addressee)
+);
+alter table public.friendships enable row level security;
+grant select, insert, update, delete on public.friendships to authenticated;
+create unique index if not exists friendships_pair_uidx
+  on public.friendships (least(requester, addressee), greatest(requester, addressee));
+
+drop policy if exists "friendships_select_own" on public.friendships;
+create policy "friendships_select_own" on public.friendships
+  for select to authenticated
+  using (auth.uid() = requester or auth.uid() = addressee);
+
+drop policy if exists "friendships_insert_own" on public.friendships;
+create policy "friendships_insert_own" on public.friendships
+  for insert to authenticated with check (auth.uid() = requester);
+
+drop policy if exists "friendships_update_involved" on public.friendships;
+create policy "friendships_update_involved" on public.friendships
+  for update to authenticated
+  using (auth.uid() = addressee)
+  with check (auth.uid() = addressee);
+
+drop policy if exists "friendships_delete_involved" on public.friendships;
+create policy "friendships_delete_involved" on public.friendships
+  for delete to authenticated
+  using (auth.uid() = requester or auth.uid() = addressee);
+
+-- 7) 私信：只有好友可互发
+create table if not exists public.messages (
+  id uuid primary key default gen_random_uuid(),
+  sender uuid not null references auth.users(id) on delete cascade,
+  receiver uuid not null references auth.users(id) on delete cascade,
+  content text not null check (char_length(content) between 1 and 1000),
+  read_at timestamptz,
+  created_at timestamptz not null default now(),
+  check (sender <> receiver)
+);
+alter table public.messages enable row level security;
+grant select, insert on public.messages to authenticated;
+grant update (read_at) on public.messages to authenticated;
+create index if not exists messages_pair_idx on public.messages (sender, receiver, created_at desc);
+create index if not exists messages_receiver_unread_idx on public.messages (receiver, read_at);
+
+drop policy if exists "messages_select_own" on public.messages;
+create policy "messages_select_own" on public.messages
+  for select to authenticated
+  using (auth.uid() = sender or auth.uid() = receiver);
+
+drop policy if exists "messages_insert_friends" on public.messages;
+create policy "messages_insert_friends" on public.messages
+  for insert to authenticated
+  with check (
+    auth.uid() = sender
+    and exists (
+      select 1 from public.friendships f
+      where f.status = 'accepted'
+        and ((f.requester = sender and f.addressee = receiver) or (f.requester = receiver and f.addressee = sender))
+    )
+  );
+
+drop policy if exists "messages_mark_read" on public.messages;
+create policy "messages_mark_read" on public.messages
+  for update to authenticated
+  using (auth.uid() = receiver)
+  with check (auth.uid() = receiver);
+
+-- 8) 头像与封面存储桶
+insert into storage.buckets (id, name, public)
+values ('avatars', 'avatars', true)
+on conflict (id) do nothing;
+update storage.buckets set public = true where id = 'avatars';
+
+insert into storage.buckets (id, name, public)
+values ('covers', 'covers', true)
+on conflict (id) do nothing;
+update storage.buckets set public = true where id = 'covers';
+
+drop policy if exists "avatars_upload_own" on storage.objects;
+create policy "avatars_upload_own" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "covers_upload_own" on storage.objects;
+create policy "covers_upload_own" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'covers' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "avatars_delete_own" on storage.objects;
+create policy "avatars_delete_own" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'avatars' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "covers_delete_own" on storage.objects;
+create policy "covers_delete_own" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'covers' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- 9) 更新时间自动维护
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists profiles_touch_updated_at on public.profiles;
+create trigger profiles_touch_updated_at
+  before update on public.profiles
+  for each row execute function public.touch_updated_at();
+
+drop trigger if exists friendships_touch_updated_at on public.friendships;
+create trigger friendships_touch_updated_at
+  before update on public.friendships
+  for each row execute function public.touch_updated_at();

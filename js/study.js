@@ -8,9 +8,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const MAX_VIDEO_BYTES = 50 * 1024 * 1024;
   const FILE_HINT = '未选择文件（若在应用内置预览里点按没反应，是 WebView 不支持系统文件选择器；请切换到上方「填写视频链接」，或用手机浏览器打开本网页再上传）';
   const CAT_LABELS = {
-    elder: '🌿 银发课堂',
-    kid: '🧸 童心守护',
-    adult: '🛡️ 成人通识'
+    elder: '银发课堂', kid: '童心守护', adult: '成人通识',
+    生活: '生活', 美食: '美食', 旅游: '旅游', 影视: '影视', 音乐: '音乐',
+    科技: '科技', 搞笑: '搞笑', 学习: '学习', 游戏: '游戏', 其他: '其他'
+  };
+  const CAT_ICONS = {
+    elder: 'sprout', kid: 'baby', adult: 'shield-check', 生活: 'house', 美食: 'utensils',
+    旅游: 'plane', 影视: 'clapperboard', 音乐: 'music', 科技: 'cpu', 搞笑: 'smile',
+    学习: 'book-open', 游戏: 'gamepad-2', 其他: 'shapes'
   };
   const STATUS_LABELS = {
     pending: '待审核',
@@ -35,6 +40,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const playerStatus = document.getElementById('player-status');
   const playerStats = document.getElementById('player-stats');
   const playerAuthor = document.getElementById('player-author');
+  const playerAuthorBtn = document.getElementById('player-author-btn');
+  const playerAuthorAvatar = document.getElementById('player-author-avatar');
   const playerIntro = document.getElementById('player-intro');
   const playerLikeBtn = document.getElementById('player-like-btn');
   const playerFavBtn = document.getElementById('player-fav-btn');
@@ -54,6 +61,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const uploadTitleInput = document.getElementById('upload-title');
   const uploadCategorySelect = document.getElementById('upload-category');
   const uploadIntroInput = document.getElementById('upload-intro');
+  const uploadCoverInput = document.getElementById('upload-cover');
   const uploadModeTabs = document.querySelectorAll('[data-upload-mode]');
   const uploadFileGroup = document.getElementById('upload-file-group');
   const uploadFileInput = document.getElementById('upload-file');
@@ -123,6 +131,51 @@ document.addEventListener('DOMContentLoaded', () => {
     return Boolean(authProfile && authProfile.is_admin);
   }
 
+  function refreshIcons() {
+    if (typeof window.yishiRefreshIcons === 'function') window.yishiRefreshIcons();
+  }
+
+  function esc(value) {
+    return String(value == null ? '' : value).replace(/[&<>"']/g, (c) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[c]));
+  }
+
+  function safeUrl(value) {
+    const url = String(value || '').trim();
+    return /^https?:\/\/\S+/i.test(url) ? url : '';
+  }
+
+  function authorProfile(id) {
+    return authorMap.get(id) || { id, nickname: '学习伙伴' };
+  }
+
+  function authorName(id) {
+    return authorProfile(id).nickname || '学习伙伴';
+  }
+
+  function avatarMarkup(profile, cls) {
+    const p = profile || {};
+    const url = safeUrl(p.avatar_url);
+    return `<span class="avatar ${cls || ''}">${url
+      ? `<img src="${esc(url)}" alt="" loading="lazy">`
+      : esc((p.nickname || '学').slice(0, 1))}</span>`;
+  }
+
+  function coverMarkup(url, category) {
+    const safe = safeUrl(url);
+    return `<div class="study-cover">${safe
+      ? `<img src="${esc(safe)}" alt="" loading="lazy">`
+      : `<span class="cover-placeholder"><i data-lucide="${CAT_ICONS[category] || 'clapperboard'}"></i></span>`}</div>`;
+  }
+
+  function startOfWeek() {
+    const now = new Date();
+    const day = now.getUTCDay();
+    const diff = (day + 6) % 7;
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - diff));
+  }
+
   function setCategory(cat) {
     activeCat = cat || 'all';
     catButtons.forEach((btn) => {
@@ -184,12 +237,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = document.createElement('article');
       card.className = 'tarjeta video-card';
 
+      const cover = document.createElement('div');
+      cover.innerHTML = coverMarkup(v.cover_url, v.category);
+      card.appendChild(cover);
+
       const top = document.createElement('div');
       top.className = 'video-card-top';
 
       const catBadge = document.createElement('span');
       catBadge.className = 'chip-meta';
-      catBadge.textContent = CAT_LABELS[v.category] || '学习视频';
+      catBadge.textContent = CAT_LABELS[v.category] || '视频';
       top.appendChild(catBadge);
 
       if (v.status !== 'approved') {
@@ -214,15 +271,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const foot = document.createElement('div');
       foot.className = 'video-card-pie';
 
-      const meta = document.createElement('span');
-      meta.className = 'nota';
-      const nick = authorMap.get(v.user_id) || '学习伙伴';
-      meta.textContent = `${nick} · ${v.plays || 0} 播放 · ${v.likes || 0} 赞`;
+      const meta = document.createElement('button');
+      meta.type = 'button';
+      meta.className = 'author-chip';
+      meta.dataset.openUser = v.user_id || '';
+      meta.innerHTML = `${avatarMarkup(authorProfile(v.user_id), 'avatar-xs')}<span>${esc(authorName(v.user_id))}</span><span class="nota">${v.plays || 0} 播放 · ${v.likes || 0} 赞</span>`;
 
       const watchBtn = document.createElement('button');
       watchBtn.type = 'button';
       watchBtn.className = 'boton-次';
-      watchBtn.textContent = '观看';
+      watchBtn.innerHTML = '<i data-lucide="play"></i> 观看';
       watchBtn.addEventListener('click', () => openPlayer(v.id));
 
       foot.appendChild(meta);
@@ -240,10 +298,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const liked = likedIds.has(activeVideo.id);
     const faved = favoriteIds.has(activeVideo.id);
 
-    playerLikeBtn.textContent = liked ? `👍 已赞 (${activeVideo.likes || 0})` : `👍 点赞 (${activeVideo.likes || 0})`;
+    playerLikeBtn.innerHTML = `<i data-lucide="thumbs-up"></i> ${liked ? '已赞' : '点赞'} (${activeVideo.likes || 0})`;
     playerLikeBtn.classList.toggle('activo', liked);
 
-    playerFavBtn.textContent = faved ? '★ 已收藏' : '☆ 收藏';
+    playerFavBtn.innerHTML = `<i data-lucide="star"></i> ${faved ? '已收藏' : '收藏'}`;
     playerFavBtn.classList.toggle('activo', faved);
 
     playerStats.textContent = `${activeVideo.plays || 0} 播放 · ${activeVideo.likes || 0} 赞`;
@@ -259,8 +317,30 @@ document.addEventListener('DOMContentLoaded', () => {
     adminVideoBar.hidden = !isAdmin();
   }
 
-  async function openPlayer(videoId) {
-    const v = videos.find((item) => item.id === videoId);
+  async function openPlayer(videoOrId) {
+    const videoId = typeof videoOrId === 'string' ? videoOrId : (videoOrId && videoOrId.id);
+    let v = videos.find((item) => item.id === videoId);
+    if (!v && videoId) {
+      try {
+        let res = await client
+          .from('videos')
+          .select('id, user_id, title, category, intro, storage_path, cover_url, status, plays, likes, created_at')
+          .eq('id', videoId)
+          .maybeSingle();
+        if (res.error && /cover_url|column .* does not exist|42703/i.test(res.error.message || '')) {
+          res = await client
+            .from('videos')
+            .select('id, user_id, title, category, intro, storage_path, status, plays, likes, created_at')
+            .eq('id', videoId)
+            .maybeSingle();
+          if (!res.error && res.data) res.data.cover_url = null;
+        }
+        if (!res.error && res.data) {
+          v = res.data;
+          videos.push(v);
+        }
+      } catch (_) {}
+    }
     if (!v) return;
     activeVideo = v;
     showBox(playerFeedback, '', '');
@@ -268,8 +348,15 @@ document.addEventListener('DOMContentLoaded', () => {
     reportForm.reset();
 
     playerTitle.textContent = v.title || '视频播放';
-    playerCat.textContent = CAT_LABELS[v.category] || '学习视频';
-    playerAuthor.textContent = `发布者：${authorMap.get(v.user_id) || '学习伙伴'} · ${formatDate(v.created_at)}`;
+    playerCat.textContent = CAT_LABELS[v.category] || '视频';
+    const ap = authorProfile(v.user_id);
+    playerAuthor.innerHTML = `${esc(ap.nickname || '学习伙伴')} <span class="nota">· ${esc(formatDate(v.created_at))}</span>`;
+    if (playerAuthorAvatar) {
+      playerAuthorAvatar.innerHTML = safeUrl(ap.avatar_url)
+        ? `<img src="${esc(safeUrl(ap.avatar_url))}" alt="">`
+        : esc((ap.nickname || '学').slice(0, 1));
+    }
+    if (playerAuthorBtn) playerAuthorBtn.dataset.openUser = v.user_id || '';
     playerIntro.textContent = (v.intro || '').trim() || '暂无文字简介。';
 
     const url = resolveVideoUrl(v.storage_path);
@@ -283,6 +370,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
     updatePlayerButtons();
     playerModal.hidden = false;
+    refreshIcons();
+    if (window.yishiSocial && window.yishiSocial.mountComments) {
+      window.yishiSocial.mountComments(document.getElementById('video-comments'), 'video', v.id);
+    }
 
     if (!playedThisSession.has(v.id)) {
       playedThisSession.add(v.id);
@@ -312,23 +403,29 @@ document.addEventListener('DOMContentLoaded', () => {
   async function loadStudyData() {
     showBox(studyFeedback, '', '');
     try {
-      const { data: rows, error } = await client
+      let res = await client
         .from('videos')
-        .select('id, user_id, title, category, intro, storage_path, status, plays, likes, created_at')
+        .select('id, user_id, title, category, intro, cover_url, storage_path, status, plays, likes, created_at')
         .order('created_at', { ascending: false });
-
-      if (error) throw error;
-      videos = rows || [];
+      if (res.error && /cover_url|column .* does not exist|42703/i.test(res.error.message || '')) {
+        res = await client
+          .from('videos')
+          .select('id, user_id, title, category, intro, storage_path, status, plays, likes, created_at')
+          .order('created_at', { ascending: false });
+        if (!res.error && res.data) res.data.forEach((v) => { v.cover_url = null; });
+      }
+      if (res.error) throw res.error;
+      videos = res.data || [];
 
       const userIds = Array.from(new Set(videos.map((v) => v.user_id).filter(Boolean)));
       authorMap = new Map();
       if (userIds.length > 0) {
         const { data: profs } = await client
           .from('profiles')
-          .select('id, nickname')
+          .select('*')
           .in('id', userIds);
         (profs || []).forEach((p) => {
-          authorMap.set(p.id, p.nickname || '新朋友');
+          authorMap.set(p.id, p);
         });
       }
 
@@ -342,6 +439,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       renderVideoList();
+      refreshIcons();
       if (activeVideo) {
         const fresh = videos.find((x) => x.id === activeVideo.id);
         if (fresh) {
@@ -425,10 +523,28 @@ document.addEventListener('DOMContentLoaded', () => {
     const title = uploadTitleInput.value.trim();
     const category = uploadCategorySelect.value;
     const intro = uploadIntroInput.value.trim();
+    const coverUrl = uploadCoverInput ? uploadCoverInput.value.trim() : '';
 
     if (!title) {
       showBox(uploadFeedback, '请填写视频标题。', 'error');
       return;
+    }
+    if (coverUrl && !/^https?:\/\/\S+/i.test(coverUrl)) {
+      showBox(uploadFeedback, '封面地址需要以 http:// 或 https:// 开头。', 'error');
+      return;
+    }
+
+    if (!isAdmin()) {
+      try {
+        const { count } = await client.from('videos')
+          .select('id', { count: 'exact', head: true })
+          .eq('user_id', authUser.id)
+          .gte('created_at', startOfWeek().toISOString());
+        if ((count || 0) >= 20) {
+          showBox(uploadFeedback, '本周发布次数已达上限，请下周再试', 'error');
+          return;
+        }
+      } catch (_) {}
     }
 
     let storagePath = '';
@@ -479,16 +595,21 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       uploadSubmitBtn.textContent = '正在写入课程记录…';
-      const { error: insErr } = await client
-        .from('videos')
-        .insert({
-          user_id: authUser.id,
-          title,
-          category,
-          intro,
-          storage_path: storagePath,
-          status: 'pending'
-        });
+      const payload = {
+        user_id: authUser.id,
+        title,
+        category,
+        intro,
+        cover_url: coverUrl || null,
+        storage_path: storagePath,
+        status: 'pending'
+      };
+      let { error: insErr } = await client.from('videos').insert(payload);
+      if (insErr && /cover_url|column .* does not exist|42703/i.test(insErr.message || '')) {
+        const fallback = { ...payload };
+        delete fallback.cover_url;
+        ({ error: insErr } = await client.from('videos').insert(fallback));
+      }
       if (insErr) throw insErr;
 
       closeModal('video-upload-modal');
@@ -497,7 +618,9 @@ document.addEventListener('DOMContentLoaded', () => {
       showBox(studyFeedback, '投稿成功！已进入「我的投稿」（待审核状态），管理员审核通过后所有人可见。', 'ok');
     } catch (err) {
       const raw = String(err && err.message ? err.message : err);
-      if (/row-level security|policy|unauthorized/i.test(raw)) {
+      if (/本周发布次数已达上限/.test(raw)) {
+        showBox(uploadFeedback, '本周发布次数已达上限，请下周再试', 'error');
+      } else if (/row-level security|policy|unauthorized/i.test(raw)) {
         showBox(uploadFeedback, '存储桶或数据表缺少上传权限，请确认已执行 supabase/m6.sql 里的 Storage 策略。', 'error');
       } else {
         showBox(uploadFeedback, api.humanizeError(err), 'error');
@@ -658,4 +781,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 初始先拉取公开课程
   loadStudyData();
+
+  window.yishiStudy = {
+    openVideo: openPlayer,
+    reload: loadStudyData
+  };
 });

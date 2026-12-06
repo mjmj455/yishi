@@ -1,4 +1,13 @@
-// 益事 M1 主交互逻辑：标签页切换、登录注册与个人资料管理
+// 益事主交互逻辑：标签页切换、登录注册与个人资料管理
+window.yishiRefreshIcons = function () {
+  try {
+    if (window.lucide && typeof window.lucide.createIcons === 'function') window.lucide.createIcons();
+  } catch (_) {}
+};
+window.yishiIcon = function (name, cls) {
+  return `<i data-lucide="${name}"${cls ? ` class="${cls}"` : ''}></i>`;
+};
+
 document.addEventListener('DOMContentLoaded', () => {
   const cfg = window.YISHI_CONFIG || {};
   const api = window.yishiApi;
@@ -12,6 +21,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const headerDot = document.getElementById('header-dot');
   const headerUserText = document.getElementById('header-user-text');
   const headerAvatar = document.getElementById('header-avatar');
+  const headerAvatarImg = document.getElementById('header-avatar-img');
   const globalBanner = document.getElementById('global-banner');
 
   const authView = document.getElementById('auth-view');
@@ -26,6 +36,13 @@ document.addEventListener('DOMContentLoaded', () => {
   const authFeedback = document.getElementById('auth-feedback');
 
   const profileAvatar = document.getElementById('profile-avatar');
+  const profileAvatarImg = document.getElementById('profile-avatar-img');
+  const profileCoverImg = document.getElementById('profile-cover-img');
+  const profileBio = document.getElementById('profile-bio');
+  const profileMetaChips = document.getElementById('profile-meta-chips');
+  const profileVideoCount = document.getElementById('profile-video-count');
+  const profileGameCount = document.getElementById('profile-game-count');
+  const profileFriendCount = document.getElementById('profile-friend-count');
   const profileNickname = document.getElementById('profile-nickname');
   const profileRoleBadge = document.getElementById('profile-role-badge');
   const profileEmail = document.getElementById('profile-email');
@@ -43,6 +60,56 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentMode = 'login';
   let currentUser = null;
+
+  function setAvatarImage(img, fallback, profile, fallbackIcon) {
+    const url = profile && profile.avatar_url ? String(profile.avatar_url) : '';
+    if (img) {
+      if (url) {
+        img.src = url;
+        img.hidden = false;
+      } else {
+        img.removeAttribute('src');
+        img.hidden = true;
+      }
+    }
+    if (fallback) {
+      fallback.hidden = Boolean(url);
+      if (!url) {
+        fallback.innerHTML = fallbackIcon || '<i data-lucide="user-round"></i>';
+      } else {
+        fallback.textContent = '';
+      }
+    }
+  }
+
+  function setCoverImage(img, profile, fallback) {
+    const url = profile && profile.cover_url ? String(profile.cover_url) : '';
+    if (img) {
+      if (url) {
+        img.src = url;
+        img.hidden = false;
+      } else {
+        img.removeAttribute('src');
+        img.hidden = true;
+      }
+    }
+    if (fallback) fallback.hidden = Boolean(url);
+  }
+
+  async function refreshMyStats(user) {
+    if (!user || !api || !api.client) return;
+    try {
+      const [videos, games, friends] = await Promise.all([
+        api.client.from('videos').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+        api.client.from('games').select('id', { count: 'exact', head: true }).eq('user_id', user.id),
+        api.client.from('friendships').select('id', { count: 'exact', head: true }).eq('status', 'accepted').or(`requester.eq.${user.id},addressee.eq.${user.id}`)
+      ]);
+      if (profileVideoCount) profileVideoCount.textContent = String(videos.count || 0);
+      if (profileGameCount) profileGameCount.textContent = String(games.count || 0);
+      if (profileFriendCount) profileFriendCount.textContent = String(friends.count || 0);
+    } catch (_) {}
+  }
+
   let currentProfile = null;
   let pendingNickname = '';
 
@@ -105,10 +172,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!currentUser) {
       headerDot.classList.remove('en-linea');
       headerUserText.textContent = '未登录';
-      if (headerAvatar) headerAvatar.textContent = '👤';
+      setAvatarImage(headerAvatarImg, headerAvatar, null, '<i data-lucide="user-round"></i>');
+      setAvatarImage(profileAvatarImg, profileAvatar, null, '益');
+      setCoverImage(profileCoverImg, null, document.querySelector('.profile-cover-fallback'));
+      if (profileBio) profileBio.textContent = '还没有填写简介。';
+      if (profileMetaChips) profileMetaChips.innerHTML = '';
+      if (profileVideoCount) profileVideoCount.textContent = '0';
+      if (profileGameCount) profileGameCount.textContent = '0';
+      if (profileFriendCount) profileFriendCount.textContent = '0';
       headerUserPill.setAttribute('aria-label', '前往我的账号');
       authView.hidden = false;
       profileView.hidden = true;
+      window.yishiRefreshIcons();
       return;
     }
 
@@ -118,13 +193,22 @@ document.addEventListener('DOMContentLoaded', () => {
 
     headerDot.classList.add('en-linea');
     headerUserText.textContent = isAdmin ? `${displayName} · 管理` : displayName;
-    if (headerAvatar) headerAvatar.textContent = displayName.slice(0, 1) || '益';
+    setAvatarImage(headerAvatarImg, headerAvatar, currentProfile, '<i data-lucide="user-round"></i>');
     headerUserPill.setAttribute('aria-label', `我的账号：${displayName}`);
 
     authView.hidden = true;
     profileView.hidden = false;
 
-    profileAvatar.textContent = displayName.slice(0, 1) || '益';
+    setAvatarImage(profileAvatarImg, profileAvatar, currentProfile, (displayName.slice(0, 1) || '益'));
+    setCoverImage(profileCoverImg, currentProfile, document.querySelector('.profile-cover-fallback'));
+    if (profileBio) profileBio.textContent = (currentProfile && currentProfile.bio) || '还没有填写简介。';
+    if (profileMetaChips) {
+      const chips = [];
+      if (currentProfile && currentProfile.gender) chips.push(currentProfile.gender);
+      if (currentProfile && currentProfile.region) chips.push(currentProfile.region);
+      profileMetaChips.innerHTML = chips.map((item) => `<span class="chip-meta">${String(item).replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}</span>`).join('');
+    }
+    refreshMyStats(currentUser);
     profileNickname.textContent = displayName;
     profileEmail.textContent = email;
     editNicknameInput.value = displayName;
@@ -185,9 +269,19 @@ document.addEventListener('DOMContentLoaded', () => {
   } catch (_) {}
   switchTab(initialTab);
 
+  async function refreshProfile() {
+    if (!currentUser) return null;
+    const profile = await api.fetchProfile(currentUser);
+    renderUserState(currentUser, profile);
+    return profile;
+  }
+
   window.yishiApp = {
     switchTab,
-    getState: () => ({ user: currentUser, profile: currentProfile })
+    getState: () => ({ user: currentUser, profile: currentProfile }),
+    refreshProfile,
+    refreshIcons: window.yishiRefreshIcons,
+    refreshMyStats: () => refreshMyStats(currentUser)
   };
 
   if (!api || !api.client) {
@@ -256,7 +350,7 @@ document.addEventListener('DOMContentLoaded', () => {
         .from('profiles')
         .update({ nickname: newNick })
         .eq('id', currentUser.id)
-        .select('id, nickname, is_admin, created_at')
+        .select('*')
         .single();
       if (error) throw error;
       renderUserState(currentUser, data);

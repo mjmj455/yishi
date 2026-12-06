@@ -22,13 +22,14 @@
       </a>
 
       <form class="buscador" id="site-search-form" role="search">
-        <span class="buscador-icono" aria-hidden="true">🔍</span>
+        <span class="buscador-icono" aria-hidden="true"><i data-lucide="search"></i></span>
         <input type="search" id="site-search" placeholder="搜索视频、游戏、学习内容" aria-label="全站搜索" autocomplete="off">
         <button type="submit" class="buscador-enviar">搜索</button>
       </form>
 
       <button type="button" class="avatar-usuario" id="header-user-pill" aria-label="前往我的账号">
-        <span class="avatar-usuario-letra" id="header-avatar" aria-hidden="true">👤</span>
+        <img id="header-avatar-img" class="avatar-usuario-img" alt="" hidden>
+        <span class="avatar-usuario-letra" id="header-avatar" aria-hidden="true"><i data-lucide="user-round"></i></span>
         <span class="estado-punto" id="header-dot" aria-hidden="true"></span>
         <span id="header-user-text" class="oculto-visual">未登录</span>
       </button>
@@ -59,19 +60,19 @@
         <div class="home-cabeza">
           <div>
             <h2 id="home-reco-title">推荐</h2>
-            <p class="nota" id="home-reco-sub">为你挑选的示例视频</p>
+            <p class="nota" id="home-reco-sub">真实发布的视频与游戏</p>
           </div>
           <button type="button" class="boton-次" data-open-publish>+ 发布</button>
         </div>
         <div class="masonry" id="home-recommended" aria-live="polite"></div>
-        <div class="empty-box" id="home-reco-empty" hidden>没有找到匹配的视频，换个关键词或频道试试。</div>
+        <div class="empty-box" id="home-reco-empty" hidden>暂无内容</div>
       </section>
 
       <section class="home-bloque" id="seccion-populares" aria-labelledby="home-hot-videos-title">
         <div class="home-cabeza">
           <div>
             <h2 id="home-hot-videos-title">热门视频 Top10</h2>
-            <p class="nota">按播放量 · 示例数据</p>
+            <p class="nota">按播放量 · 真实内容</p>
           </div>
         </div>
         <div class="ranking-list" id="home-hot-videos" aria-live="polite"></div>
@@ -81,7 +82,7 @@
         <div class="home-cabeza">
           <div>
             <h2 id="home-hot-games-title">游戏排行 Top10</h2>
-            <p class="nota" id="home-games-nota">按热度 · 示例数据</p>
+            <p class="nota" id="home-games-nota">按热度 · 真实内容</p>
           </div>
           <button type="button" class="boton-次" id="open-game-publish">+ 发布游戏</button>
         </div>
@@ -126,11 +127,11 @@
 
           <div class="chips-scroll" role="tablist" aria-label="学习视频分类">
             <button type="button" class="chip" data-study-cat="all" aria-selected="true">全部</button>
-            <button type="button" class="chip" data-study-cat="elder" aria-selected="false">🌿 银发课堂</button>
-            <button type="button" class="chip" data-study-cat="kid" aria-selected="false">🧸 童心守护</button>
-            <button type="button" class="chip" data-study-cat="adult" aria-selected="false">🛡️ 成人通识</button>
-            <button type="button" class="chip" data-study-cat="favorites" aria-selected="false" id="chip-favorites" hidden>⭐ 我的收藏</button>
-            <button type="button" class="chip" data-study-cat="mine" aria-selected="false" id="chip-mine" hidden>📤 我的投稿</button>
+            <button type="button" class="chip" data-study-cat="elder" aria-selected="false"><i data-lucide="sprout"></i> 银发课堂</button>
+            <button type="button" class="chip" data-study-cat="kid" aria-selected="false"><i data-lucide="baby"></i> 童心守护</button>
+            <button type="button" class="chip" data-study-cat="adult" aria-selected="false"><i data-lucide="shield-check"></i> 成人通识</button>
+            <button type="button" class="chip" data-study-cat="favorites" aria-selected="false" id="chip-favorites" hidden><i data-lucide="star"></i> 我的收藏</button>
+            <button type="button" class="chip" data-study-cat="mine" aria-selected="false" id="chip-mine" hidden><i data-lucide="upload"></i> 我的投稿</button>
           </div>
 
           <input type="search" id="study-search" hidden>
@@ -168,13 +169,13 @@
         <div class="ai-composer">
           <div id="ai-attach-preview" class="ai-attach-preview" hidden>
             <img id="ai-attach-img" alt="待发送的图片预览">
-            <button type="button" class="ai-attach-remove" id="ai-attach-remove" aria-label="移除图片">✕</button>
+            <button type="button" class="ai-attach-remove" id="ai-attach-remove" aria-label="移除图片"><i data-lucide="x"></i></button>
           </div>
           <textarea id="ai-input" class="ai-textarea" rows="2" maxlength="1000" placeholder="输入你的问题，或点下方「图片」发送照片…"></textarea>
           <div class="ai-botones">
-            <label class="boton-次 ai-attach-btn" for="ai-image-input">📷 图片</label>
+            <label class="boton-次 ai-attach-btn" for="ai-image-input"><i data-lucide="image"></i> 图片</label>
             <input type="file" id="ai-image-input" accept="image/*" hidden>
-            <button type="button" class="boton-次" id="ai-image-gen-btn">🎨 画图</button>
+            <button type="button" class="boton-次" id="ai-image-gen-btn"><i data-lucide="palette"></i> 画图</button>
             <button type="button" class="boton" id="ai-send-btn">发送</button>
           </div>
           <p class="nota" id="ai-hint">文字问答与拍照识图免费；图片生成可能受每日免费额度限制。</p>
@@ -214,6 +215,44 @@
       </article>
     </section>
 
+    <section data-vista-panel="messages" class="panel" hidden>
+      <div class="seccion-titulo">
+        <div>
+          <h1>私信</h1>
+          <p class="nota">只有好友之间才能互发消息。</p>
+        </div>
+        <button type="button" class="boton-次" id="messages-refresh-btn"><i data-lucide="refresh-cw"></i> 刷新</button>
+      </div>
+      <div id="messages-feedback" class="feedback" role="status" hidden></div>
+      <div class="messages-layout">
+        <aside class="conversation-pane" aria-label="会话列表">
+          <div id="conversation-list" class="conversation-list" aria-live="polite">
+            <p class="nota">正在加载会话…</p>
+          </div>
+        </aside>
+        <section class="chat-pane" aria-label="聊天内容">
+          <div id="chat-empty" class="chat-empty">
+            <i data-lucide="messages-square"></i>
+            <p>选择一个好友开始聊天</p>
+          </div>
+          <div id="chat-view" hidden>
+            <div class="chat-header">
+              <button type="button" class="chat-user" id="chat-user-btn">
+                <span id="chat-user-avatar" class="avatar avatar-sm"></span>
+                <strong id="chat-user-name">好友</strong>
+              </button>
+              <button type="button" class="boton-次" id="chat-profile-btn"><i data-lucide="user-round"></i> 主页</button>
+            </div>
+            <div id="chat-messages" class="chat-messages" aria-live="polite"></div>
+            <form id="chat-form" class="chat-form">
+              <textarea id="chat-input" rows="2" maxlength="1000" placeholder="输入消息，Enter 发送，Shift+Enter 换行" required></textarea>
+              <button type="submit" class="boton" id="chat-send-btn"><i data-lucide="send"></i> 发送</button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </section>
+
     <section data-vista-panel="profile" class="panel" hidden>
       <div class="seccion-titulo">
         <div>
@@ -251,22 +290,91 @@
       </div>
 
       <div id="profile-view" class="profile-stack" hidden>
-        <article class="tarjeta profile-hero">
-          <div class="avatar" id="profile-avatar" aria-hidden="true">益</div>
-          <div class="profile-meta">
-            <div class="profile-name-row">
-              <h2 id="profile-nickname">新朋友</h2>
-              <span class="role-badge" id="profile-role-badge">普通用户</span>
+        <article class="tarjeta profile-hero profile-rich">
+          <div class="profile-cover" id="profile-cover">
+            <img id="profile-cover-img" alt="个人主页背景" hidden>
+            <span class="profile-cover-fallback" aria-hidden="true"><i data-lucide="image"></i></span>
+          </div>
+          <div class="profile-identity">
+            <div class="profile-avatar-wrap">
+              <img id="profile-avatar-img" class="profile-avatar-img" alt="我的头像" hidden>
+              <div class="avatar" id="profile-avatar" aria-hidden="true">益</div>
             </div>
-            <p class="nota" id="profile-email">—</p>
+            <div class="profile-meta">
+              <div class="profile-name-row">
+                <h2 id="profile-nickname">新朋友</h2>
+                <span class="role-badge" id="profile-role-badge">普通用户</span>
+              </div>
+              <p class="nota" id="profile-email">—</p>
+              <p class="profile-bio" id="profile-bio">还没有填写简介。</p>
+              <div class="profile-chips" id="profile-meta-chips"></div>
+            </div>
+          </div>
+          <div class="profile-counts" aria-label="我的数据">
+            <div><strong id="profile-video-count">0</strong><span>视频</span></div>
+            <div><strong id="profile-game-count">0</strong><span>游戏</span></div>
+            <button type="button" id="profile-friend-count-btn" data-open-friends><strong id="profile-friend-count">0</strong><span>好友</span></button>
           </div>
         </article>
 
         <article class="tarjeta">
-          <h3>资料设置</h3>
+          <div class="admin-card-head">
+            <h3>编辑个人主页</h3>
+            <span class="nota">头像、背景、简介和地区</span>
+          </div>
+          <form id="profile-edit-form" class="formulario">
+            <div class="fila">
+              <label class="campo" for="profile-avatar-file">
+                <span>更换头像</span>
+                <input type="file" id="profile-avatar-file" accept="image/*">
+              </label>
+              <label class="campo" for="profile-cover-file">
+                <span>更换背景</span>
+                <input type="file" id="profile-cover-file" accept="image/*">
+              </label>
+            </div>
+            <label class="campo">
+              <span>昵称</span>
+              <input type="text" id="profile-nickname-input" maxlength="24" placeholder="输入昵称">
+            </label>
+            <label class="campo">
+              <span>简介</span>
+              <textarea id="profile-bio-input" rows="3" maxlength="160" placeholder="介绍一下自己…"></textarea>
+            </label>
+            <div class="fila">
+              <label class="campo">
+                <span>性别</span>
+                <select id="profile-gender-input">
+                  <option value="">不设置</option>
+                  <option value="女">女</option>
+                  <option value="男">男</option>
+                  <option value="其他">其他</option>
+                </select>
+              </label>
+              <label class="campo">
+                <span>地区</span>
+                <input type="text" id="profile-region-input" maxlength="40" placeholder="例如：浙江 杭州">
+              </label>
+            </div>
+            <div id="profile-edit-feedback" class="feedback" role="status" hidden></div>
+            <button type="submit" class="boton boton-ancho" id="profile-edit-submit">保存个人主页</button>
+          </form>
+        </article>
+
+        <article class="tarjeta">
+          <div class="admin-card-head">
+            <h3>我的好友</h3>
+            <button type="button" class="boton-次" data-open-friends id="open-my-friends-btn">查看好友</button>
+          </div>
+          <p class="nota" id="my-friends-summary">还没有好友，去别人的主页打个招呼吧。</p>
+          <div id="my-friend-requests" class="friend-request-list"></div>
+        </article>
+
+        <article class="tarjeta">
+          <h3>快速修改昵称</h3>
           <form id="nickname-form" class="formulario">
             <label class="campo">
-              <span>修改昵称</span>
+              <span>昵称</span>
               <div class="fila">
                 <input type="text" id="edit-nickname" maxlength="24" placeholder="输入新昵称" required>
                 <button type="submit" class="boton" id="save-nickname-btn">保存</button>
@@ -299,19 +407,26 @@
 
   <nav class="barra-inferior" role="tablist" aria-label="主导航">
     <button type="button" role="tab" data-vista="home" aria-selected="true">
-      <span class="nav-ico" aria-hidden="true">🏠</span>
+      <span class="nav-ico" aria-hidden="true"><i data-lucide="house"></i></span>
       <span>首页</span>
     </button>
     <button type="button" role="tab" data-vista="ai" aria-selected="false">
-      <span class="nav-ico" aria-hidden="true">🤖</span>
+      <span class="nav-ico" aria-hidden="true"><i data-lucide="sparkles"></i></span>
       <span>AI助手</span>
     </button>
     <button type="button" role="tab" data-vista="tools" aria-selected="false">
-      <span class="nav-ico" aria-hidden="true">🧰</span>
+      <span class="nav-ico" aria-hidden="true"><i data-lucide="wrench"></i></span>
       <span>工具</span>
     </button>
+    <button type="button" role="tab" data-vista="messages" aria-selected="false">
+      <span class="nav-ico nav-ico-badge" aria-hidden="true">
+        <i data-lucide="message-circle"></i>
+        <span class="nav-unread-dot" id="messages-unread-dot" hidden></span>
+      </span>
+      <span>私信</span>
+    </button>
     <button type="button" role="tab" data-vista="profile" aria-selected="false">
-      <span class="nav-ico" aria-hidden="true">👤</span>
+      <span class="nav-ico" aria-hidden="true"><i data-lucide="user-round"></i></span>
       <span>我的</span>
     </button>
   </nav>
@@ -321,16 +436,16 @@
     <div class="publish-panel" role="dialog" aria-modal="true" aria-labelledby="publish-title">
       <div class="publish-head">
         <h2 id="publish-title">发布内容</h2>
-        <button type="button" class="modal-cerrar" data-close-publish aria-label="关闭发布面板">✕</button>
+        <button type="button" class="modal-cerrar" data-close-publish aria-label="关闭发布面板"><i data-lucide="x"></i></button>
       </div>
-      <p class="nota">视频审核通过后进入学习分区；游戏审核通过后进入游戏榜。</p>
+      <p class="nota">视频审核通过后进入首页推荐；游戏审核通过后进入游戏榜。</p>
       <button type="button" class="publish-opcion" id="open-upload-btn">
-        <span class="publish-icono" aria-hidden="true">🎬</span>
+        <span class="publish-icono" aria-hidden="true"><i data-lucide="clapperboard"></i></span>
         <span class="publish-texto"><strong>发布视频</strong><small>本地文件或视频链接，提交后等待审核</small></span>
         <span class="publish-flecha" aria-hidden="true">›</span>
       </button>
       <button type="button" class="publish-opcion" id="open-game-upload">
-        <span class="publish-icono" aria-hidden="true">🎮</span>
+        <span class="publish-icono" aria-hidden="true"><i data-lucide="gamepad-2"></i></span>
         <span class="publish-texto"><strong>发布游戏</strong><small>填写游戏名称、链接和简介，提交后等待审核</small></span>
         <span class="publish-flecha" aria-hidden="true">›</span>
       </button>
@@ -341,7 +456,7 @@
     <div class="modal-caja">
       <div class="modal-cabecera">
         <h2 id="player-title">视频播放</h2>
-        <button type="button" class="modal-cerrar" data-cerrar-modal="video-player-modal" aria-label="关闭弹窗">✕</button>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="video-player-modal" aria-label="关闭弹窗"><i data-lucide="x"></i></button>
       </div>
       <div class="video-marco">
         <video id="player-video" controls playsinline preload="metadata"></video>
@@ -351,13 +466,18 @@
         <span class="chip-meta" id="player-status" hidden>待审核</span>
         <span class="nota" id="player-stats">0 播放 · 0 赞</span>
       </div>
-      <p class="nota" id="player-author"></p>
+      <div class="player-author-row">
+        <button type="button" class="player-author-btn" id="player-author-btn">
+          <span class="avatar avatar-sm" id="player-author-avatar" aria-hidden="true"></span>
+          <span id="player-author" class="nota"></span>
+        </button>
+      </div>
       <p class="player-intro" id="player-intro"></p>
 
       <div class="player-acciones">
-        <button type="button" class="boton-次" id="player-like-btn">👍 点赞</button>
-        <button type="button" class="boton-次" id="player-fav-btn">☆ 收藏</button>
-        <button type="button" class="boton-次" id="player-report-toggle">🚩 举报</button>
+        <button type="button" class="boton-次" id="player-like-btn"><i data-lucide="thumbs-up"></i> 点赞</button>
+        <button type="button" class="boton-次" id="player-fav-btn"><i data-lucide="star"></i> 收藏</button>
+        <button type="button" class="boton-次" id="player-report-toggle"><i data-lucide="flag"></i> 举报</button>
       </div>
 
       <form id="report-form" class="report-box" hidden>
@@ -374,24 +494,16 @@
       <div id="admin-video-bar" class="admin-video-bar" hidden>
         <span class="nota"><strong>管理员快捷审核：</strong></span>
         <div class="fila-acciones">
-          <button type="button" class="boton-次" id="admin-approve-btn">✅ 审核通过</button>
-          <button type="button" class="boton-危险" id="admin-reject-btn">⛔ 驳回</button>
+          <button type="button" class="boton-次" id="admin-approve-btn"><i data-lucide="check"></i> 审核通过</button>
+          <button type="button" class="boton-危险" id="admin-reject-btn"><i data-lucide="ban"></i> 驳回</button>
         </div>
       </div>
 
       <div id="player-feedback" class="feedback" role="status" hidden></div>
-    </div>
-  </div>
-
-  <div id="demo-video-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="demo-video-title" hidden>
-    <div class="modal-caja">
-      <div class="modal-cabecera">
-        <h2 id="demo-video-title">示例视频</h2>
-        <button type="button" class="modal-cerrar" data-cerrar-modal="demo-video-modal" aria-label="关闭弹窗">✕</button>
-      </div>
-      <div class="demo-portada" id="demo-portada" aria-hidden="true"></div>
-      <p class="nota" id="demo-video-desc"></p>
-      <div class="demo-aviso">示例数据 · 接入真实视频后这里会直接播放</div>
+      <section class="comments-section" aria-labelledby="video-comments-title">
+        <h3 id="video-comments-title">评论</h3>
+        <div id="video-comments"></div>
+      </section>
     </div>
   </div>
 
@@ -399,7 +511,7 @@
     <div class="modal-caja">
       <div class="modal-cabecera">
         <h2 id="upload-modal-title">发布视频</h2>
-        <button type="button" class="modal-cerrar" data-cerrar-modal="video-upload-modal" aria-label="关闭弹窗">✕</button>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="video-upload-modal" aria-label="关闭弹窗"><i data-lucide="x"></i></button>
       </div>
       <form id="upload-form" class="formulario">
         <label class="campo">
@@ -407,16 +519,30 @@
           <input type="text" id="upload-title" maxlength="60" placeholder="例如：海姆立克急救法完整演示" required>
         </label>
         <label class="campo">
-          <span>学习分类</span>
+          <span>视频分类</span>
           <select id="upload-category" required>
-            <option value="elder">🌿 银发课堂</option>
-            <option value="kid">🧸 童心守护</option>
-            <option value="adult">🛡️ 成人通识</option>
+            <option value="生活">生活</option>
+            <option value="美食">美食</option>
+            <option value="旅游">旅游</option>
+            <option value="影视">影视</option>
+            <option value="音乐">音乐</option>
+            <option value="科技">科技</option>
+            <option value="搞笑">搞笑</option>
+            <option value="学习">学习</option>
+            <option value="游戏">游戏</option>
+            <option value="elder">银发课堂</option>
+            <option value="kid">童心守护</option>
+            <option value="adult">成人通识</option>
+            <option value="其他">其他</option>
           </select>
         </label>
         <label class="campo">
+          <span>封面地址（选填，https:// 图片）</span>
+          <input type="url" id="upload-cover" placeholder="https://example.com/cover.jpg">
+        </label>
+        <label class="campo">
           <span>内容简介（选填）</span>
-          <textarea id="upload-intro" rows="3" maxlength="300" placeholder="简单说明本视频讲了什么实用常识…"></textarea>
+          <textarea id="upload-intro" rows="3" maxlength="300" placeholder="简单说明本视频讲了什么…"></textarea>
         </label>
         <div class="auth-tabs" role="tablist" aria-label="发布方式">
           <button type="button" class="auth-tab" data-upload-mode="file" aria-selected="true">本地上传视频</button>
@@ -446,7 +572,7 @@
     <div class="modal-caja">
       <div class="modal-cabecera">
         <h2 id="game-upload-title">发布游戏</h2>
-        <button type="button" class="modal-cerrar" data-cerrar-modal="game-upload-modal" aria-label="关闭弹窗">✕</button>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="game-upload-modal" aria-label="关闭弹窗"><i data-lucide="x"></i></button>
       </div>
       <form id="game-upload-form" class="formulario">
         <label class="campo">
@@ -469,6 +595,10 @@
           <textarea id="game-intro" rows="3" maxlength="300" placeholder="简单说明玩法、适合人群…"></textarea>
         </label>
         <label class="campo">
+          <span>封面地址（选填，https:// 图片）</span>
+          <input type="url" id="game-cover" placeholder="https://example.com/cover.jpg">
+        </label>
+        <label class="campo">
           <span>游戏链接（https:// 开头）</span>
           <input type="url" id="game-url" placeholder="https://example.com/game" required>
         </label>
@@ -478,11 +608,41 @@
     </div>
   </div>
 
+  <div id="game-detail-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="game-detail-title" hidden>
+    <div class="modal-caja game-detail-caja">
+      <div class="modal-cabecera">
+        <h2 id="game-detail-title">游戏详情</h2>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="game-detail-modal" aria-label="关闭弹窗"><i data-lucide="x"></i></button>
+      </div>
+      <div id="game-detail-body"></div>
+    </div>
+  </div>
+
+  <div id="user-profile-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="user-profile-title" hidden>
+    <div class="modal-caja user-profile-caja">
+      <div class="modal-cabecera">
+        <h2 id="user-profile-title">个人主页</h2>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="user-profile-modal" aria-label="关闭弹窗"><i data-lucide="x"></i></button>
+      </div>
+      <div id="user-profile-body"></div>
+    </div>
+  </div>
+
+  <div id="friends-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="friends-title" hidden>
+    <div class="modal-caja">
+      <div class="modal-cabecera">
+        <h2 id="friends-title">我的好友</h2>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="friends-modal" aria-label="关闭弹窗"><i data-lucide="x"></i></button>
+      </div>
+      <div id="friends-body"></div>
+    </div>
+  </div>
+
   <div id="software-submit-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="software-submit-title" hidden>
     <div class="modal-caja">
       <div class="modal-cabecera">
         <h2 id="software-submit-title">投递绿色软件</h2>
-        <button type="button" class="modal-cerrar" data-cerrar-modal="software-submit-modal" aria-label="关闭弹窗">✕</button>
+        <button type="button" class="modal-cerrar" data-cerrar-modal="software-submit-modal" aria-label="关闭弹窗"><i data-lucide="x"></i></button>
       </div>
       <form id="software-submit-form" class="formulario">
         <label class="campo">
@@ -509,9 +669,11 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.468.0/dist/umd/lucide.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase-client.js"></script>
   <script src="js/study.js"></script>
+  <script src="js/social.js"></script>
   <script src="js/ai.js"></script>
   <script src="js/home.js"></script>
   <script src="js/tools.js"></script>
